@@ -1,7 +1,7 @@
 // src/pages/UserManagement.jsx
 import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
-import userService from '../services/userService';
+import { useAuth } from '../../context/AuthContext';
+import userService from '../../services/userService';
 
 const UserManagement = () => {
   const [users, setUsers] = useState([]);

@@ -1,7 +1,7 @@
 // src/pages/auth/SignUp.jsx
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import authService from '../../services/authService';
+import authService from '../../../services/authService';
 
 const SignUp = () => {
   const [email, setEmail] = useState('');

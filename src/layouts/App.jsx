@@ -1,57 +1,54 @@
-// src/layouts/App.jsx
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import SignIn from '../pages/auth/SignIn';
-import Dashboard from '../pages/Dashboard';
-import SignUp from '../pages/auth/SignUp';
-import UserManagement from '../pages/UserManagement';
-import TokenDebug from '../pages/TokenDebug';
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import MainLayout from "./MainLayout";
+import SignIn from "../pages/not_protected/auth/SignIn";
+import SignUp from "../pages/not_protected/auth/SignUp";
+import Hero from "../pages/not_protected/Hero";
+import MainPage from "../pages/protected/MainPage";
+import Dashboard from "../pages/protected/Dashboard";
 
-// Kullanıcının oturum açıp açmadığını kontrol eden özel bileşen
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
-    return <div className="flex items-center justify-center min-h-screen">Yükleniyor...</div>;
+    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
   }
 
-  return isAuthenticated ? children : <Navigate to="/signin" replace />;
+  return isAuthenticated ? children : <Navigate to="/" replace />;
 };
 
 const App = () => {
+  const { isAuthenticated } = useAuth();
+
   return (
     <Router>
-      <Routes>
-        <Route path="/signin" element={<SignIn />} />
-        <Route path="/signup" element={<SignUp />} />
-        <Route 
-          path="/dashboard" 
-          element={
+      <MainLayout>
+        <Routes>
+          {/* Public routes */}
+          <Route path="/signin" element={!isAuthenticated ? <SignIn /> : <Navigate to="/home" replace />} />
+          <Route path="/signup" element={!isAuthenticated ? <SignUp /> : <Navigate to="/home" replace />} />
+          
+          {/* Protected routes */}
+          <Route path="/home" element={
+            <ProtectedRoute>
+              <MainPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/dashboard" element={
             <ProtectedRoute>
               <Dashboard />
             </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/users" 
-          element={
-            <ProtectedRoute>
-              <UserManagement />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/debug" 
-          element={
-            <ProtectedRoute>
-              <TokenDebug />
-            </ProtectedRoute>
-          } 
-        />
-        {/* Ana sayfayı ve diğer yolları dashboard'a yönlendir */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
+          } />
+
+          {/* Root route - redirects based on auth status */}
+          <Route path="/" element={
+            isAuthenticated ? <Navigate to="/home" replace /> : <Hero />
+          } />
+          
+          {/* Catch all route */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </MainLayout>
     </Router>
   );
 };
