@@ -24,7 +24,7 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-navbarPurple text-black flex justify-center items-center">
+    <header className="bg-gray-800 text-white flex justify-center items-center">
       <div className="flex mx-24 justify-between w-full items-center">
         <div
           onClick={handleLogoClick}
@@ -49,6 +49,9 @@ export default function Header() {
               <>
                 <li>
                   <Link onClick={handleSignOut} to="/signin"> Signout </Link>
+                </li>
+                <li>
+                <Button to="/create">Create</Button>
                 </li>
               </>
             )}

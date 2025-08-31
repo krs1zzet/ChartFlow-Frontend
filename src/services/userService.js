@@ -11,10 +11,10 @@ const userService = {
   },
 
   createUser: (userData) => {
-    console.log('➕ Creating user:', userData.username);
+    console.log(' Creating user:', userData.username);
     return api.post(USER_ENDPOINTS.CREATE_USER, userData)
       .then(response => {
-        console.log('✅ User created successfully');
+        console.log(' User created successfully');
         return response;
       });
   },
@@ -23,7 +23,7 @@ const userService = {
     console.log('✏️ Updating user:', id);
     return api.put(USER_ENDPOINTS.UPDATE_USER(id), userData)
       .then(response => {
-        console.log('✅ User updated successfully');
+        console.log(' User updated successfully');
         return response;
       });
   },
@@ -32,7 +32,7 @@ const userService = {
     console.log('🗑️ Deleting user:', id);
     return api.delete(USER_ENDPOINTS.DELETE_USER(id))
       .then(response => {
-        console.log('✅ User deleted successfully');
+        console.log(' User deleted successfully');
         return response;
       });
   },
@@ -40,11 +40,11 @@ const userService = {
   getCurrentUser: () => {
     return api.get(USER_ENDPOINTS.GET_CURRENT_USER)
       .then(response => {
-        console.log('👤 Current user:', response.data?.username);
+        console.log(' Current user:', response.data?.username);
         return response;
       })
       .catch(error => {
-        console.error('❌ Get current user failed');
+        console.error(' Get current user failed');
         throw error;
       });
   },

@@ -4,7 +4,6 @@ import MainLayout from "./MainLayout";
 import SignIn from "../pages/not_protected/auth/SignIn";
 import SignUp from "../pages/not_protected/auth/SignUp";
 import Hero from "../pages/not_protected/Hero";
-import MainPage from "../pages/protected/MainPage";
 import Dashboard from "../pages/protected/Dashboard";
 
 const ProtectedRoute = ({ children }) => {
@@ -31,7 +30,7 @@ const App = () => {
           {/* Protected routes */}
           <Route path="/home" element={
             <ProtectedRoute>
-              <MainPage />
+              <Dashboard/>
             </ProtectedRoute>
           } />
           <Route path="/dashboard" element={
