@@ -29,27 +29,37 @@ export const MEDIA_ENDPOINTS = {
 };
 
 export const FOLDER_ENDPOINTS = {
-  GET_FOLDERS_PAGED: ({ page = 0, size = 20, sort = "updatedAt,desc", ownerUserId, parentId }) => {
-    const url = new URL(`${API_BASE_URL.replace(/\/$/, "")}/folders/paged`, window.location.origin);
-    url.searchParams.set("page", page);
-    url.searchParams.set("size", size);
-    url.searchParams.set("sort", sort);
+  // /api/folders/paged?page=0&size=20&sort=updatedAt,desc[&ownerUserId][&parentId]
+  GET_FOLDERS_PAGED: ({ page = 0, size = 20, sort = 'updatedAt,desc', ownerUserId, parentId } = {}) => {
+    const qs = new URLSearchParams();
+    qs.set('page', String(page));
+    qs.set('size', String(size));
+    qs.set('sort', sort);
+
     if (ownerUserId !== undefined && ownerUserId !== null && ownerUserId !== '') {
-      params.set('ownerUserId', String(ownerUserId));
+      qs.set('ownerUserId', String(ownerUserId));
     }
+    // parentId null/undefined/'' => root (param ekleme)
     if (parentId !== undefined && parentId !== null && parentId !== '') {
-      params.set('parentId', String(parentId));
+      qs.set('parentId', String(parentId));
     }
-    return `/folders/paged?${params.toString()}`;
 
-
+    return `/folders/paged?${qs.toString()}`;
   },
-  GET_ROOT_FOLDERS_PAGED: ({ page = 0, size = 20, sort = 'updatedAt,desc', ownerUserId } = {}) =>
-    FOLDER_ENDPOINTS.GET_FOLDERS_PAGED({ page, size, sort, ownerUserId }),
 
   GET_FOLDER_BY_ID: (id) => `/folders/${id}`,
   CREATE_FOLDER: '/folders',
   UPDATE_FOLDER: (id) => `/folders/${id}`,
   DELETE_FOLDER: (id) => `/folders/${id}`,
-}
+};
+
+export const EXCELSHEETS_ENDPOINTS = {
+  GET_ALL_SHEETS: '/excelsheets',
+  GET_SHEET_BY_ID: (id) => `/excelsheets/${id}`,
+  CREATE_SHEET: '/excelsheets',
+  UPDATE_SHEET: (id) => `/excelsheets/${id}`,
+  DELETE_SHEET: (id) => `/excelsheets/${id}`,
+  GET_ALL_SHEET_BY_USER_ID: (id) => `/excelsheets/user/${id}`,
+};
+
 

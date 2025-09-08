@@ -2,19 +2,22 @@ import api from "./api";
 import { FOLDER_ENDPOINTS } from "../utils/apiEndpoints";
 
 const folderService = {
-    getFoldersPaged: (params = {}) => {
-        const path = FOLDER_ENDPOINTS.GET_FOLDERS_PAGED(params);
-        console.log('Fetching paged folders:', path);
-        return api.get(path)
-            .then(response => {
-                console.log('Folders fetched', response.data?.items?.length, 'adet');
-                return response;
-            })
-            .catch(error => {
-                console.error('Fetch folders failed', error);
-                throw error;
-            });
+
+  getFoldersPaged: (options = {}) => {
+    const path = FOLDER_ENDPOINTS.GET_FOLDERS_PAGED(options);
+    console.log('Fetching paged folders:', path);
+    return api.get(path).then(res => {
+      console.log('Folders fetched:', res.data?.items?.length, 'adet');
+      return res;
+    });
+  },
+
+    getOwnerRootFoldersPaged: (ownerId, { page = 0, size = 20, sort = 'updatedAt,desc' } = {}) => {
+      const path = `/folders/owner/${ownerId}/paged?page=${page}&size=${size}&sort=${encodeURIComponent(sort)}`;
+      console.log('Fetching owner root folders:', path);
+      return api.get(path).then(res => res);
     },
+  
 
     getFolderById: (id) => {
         console.log('Fetching folder by id:', id);

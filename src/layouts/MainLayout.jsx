@@ -8,7 +8,7 @@ export default function ProtectedRoute({children}){
         <div className="main-layout">
           <Header/>
     
-          <div className="content max-h-screen">
+          <div>
             {children} {/* This is where the content of the routes will be rendered */}
           </div>
           

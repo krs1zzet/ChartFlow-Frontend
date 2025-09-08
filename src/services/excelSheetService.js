@@ -1,0 +1,42 @@
+import api from './api';
+import { EXCELSHEETS_ENDPOINTS, USER_ENDPOINTS } from '../utils/apiEndpoints';
+
+const excelSheetsService = {
+
+createSheet: (payload) => {
+  // payload: { name, path, ownerUserId, folderId? }
+  console.log('Creating sheet:', payload?.name, 'in folder', payload?.folderId ?? '(root)');
+  return api.post(EXCELSHEETS_ENDPOINTS.CREATE_SHEET, payload)
+    .then(res => {
+      console.log('Sheet created successfully');
+      return res;
+    });
+},
+
+getExcelSheetById :(id) => {
+  return api.get(EXCELSHEETS_ENDPOINTS.GET_SHEET_BY_ID(id));
+},
+
+getAllExcelSheets: () =>{
+  return api.get(EXCELSHEETS_ENDPOINTS.GET_ALL_SHEETS);
+},
+deleteExcelSheetById: (id) => {
+  return api.delete(EXCELSHEETS_ENDPOINTS.DELETE_SHEET(id))
+  .then(response => {
+    console.log('User deleted successfuly');
+    return response;
+  });
+},
+getAllSheetsByUserId: (userId) =>
+  api.get(EXCELSHEETS_ENDPOINTS.GET_ALL_SHEET_BY_USER_ID(userId))
+     .then((res) => {
+       console.log("[excelSheetsService] raw res.data:", res.data);
+       return res.data; // <--- DÖNEN ŞEY BU OLSUN
+     }),
+// diğerleri...
+};
+
+
+
+
+export default excelSheetsService;

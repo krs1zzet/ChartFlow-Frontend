@@ -19,6 +19,17 @@ export default {
       }
     },
   },
-  plugins: [],
+  plugins: [
+    function ({ addUtilities }) {
+      addUtilities({
+        '.border-dashed-wide': {
+          'border-style': 'dashed',
+          'border-width': '2px',
+          'border-image': 'repeating-linear-gradient(to right, #9ca3af 0, #9ca3af 8px, transparent 8px, transparent 20px) 1',
+        },
+      });
+    }
+  ]
+  
 }
 
