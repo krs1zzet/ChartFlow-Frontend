@@ -1,14 +1,31 @@
 import ExcelTableEditor from "../../../../components/ExcelTableEditor";
-import ExcelTableViewer from "../../../../components/ExcelTableViewer";
 import { useAuth } from "../../../../context/AuthContext";
 import FooterNav from "../components/FooterNav";
-
+import { useParams, useNavigate } from "react-router-dom";
 export default function StepDescribe() {
   const { loading: authLoading, user, isAuthenticated } = useAuth();
-  if (authLoading) return null;
-  if (!isAuthenticated || !user?.id) return <div className="p-6 text-red-600">Oturum bulunamadı.</div>;
+  const { sheetId } = useParams(); // <-- URL'den al
+  const navigate = useNavigate();
 
-  const WORKBOOK_ID = 152; // düzenlenecek workbook (örn. ingest sonrası dönen id)
+  if (authLoading) return null;
+  if (!isAuthenticated || !user?.id) {
+    return <div className="p-6 text-red-600">Oturum bulunamadı.</div>;
+  }
+
+  const WORKBOOK_ID = Number(sheetId); // <-- param -> number
+  if (!WORKBOOK_ID) {
+    return (
+      <div className="p-6 text-red-600">
+        Geçersiz workbook id.
+        <button
+          className="underline ml-2"
+          onClick={() => navigate("/app/sheets")}
+        >
+          Geri dön
+        </button>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -19,16 +36,18 @@ export default function StepDescribe() {
           </h2>
 
           <div className="w-full max-w-4xl">
-          <ExcelTableEditor
-            workbookId={WORKBOOK_ID}
-            ownerId={user.id}
-            role="OWNER"
-            onPosted={(res) => {
-              console.log("Server’e gönderildi:", res);
-              // navigate('/next-step') gibi ilerletebilirsin
-            }}
-            onError={(err) => console.error("Hata:", err)}
-          />
+            <ExcelTableEditor
+              workbookId={WORKBOOK_ID} // useParams() ile gelen id
+              ownerId={user.id} // auth context’ten
+              role="OWNER" // sabit veya dinamik
+              onPosted={(res) => {
+                console.log("Kaydedildi:", res);
+                // navigate(`/excelprocess/${WORKBOOK_ID}/next-step`);
+              }}
+              onError={(err) => {
+                console.error("Hata:", err);
+              }}
+            />
           </div>
         </div>
       </section>
