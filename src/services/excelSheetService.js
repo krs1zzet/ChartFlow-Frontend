@@ -23,7 +23,7 @@ getAllExcelSheets: () =>{
 deleteExcelSheetById: (id) => {
   return api.delete(EXCELSHEETS_ENDPOINTS.DELETE_SHEET(id))
   .then(response => {
-    console.log('User deleted successfuly');
+    console.log('ExcelWorkbook deleted successfuly');
     return response;
   });
 },

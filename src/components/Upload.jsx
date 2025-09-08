@@ -3,8 +3,15 @@ import upload_logo from "../assets/upload_logo.png"
 import excelExportService from "../services/excelExportServicel";
 import { useCallback, useRef, useState } from "react";
 import postExcelService from "../services/postExcelService";
+import * as XLSX from "xlsx";
+
+
+
 const ACCEPT_EXT = ".xlsx,.xls,.csv";
 const MAX_SIZE_MB = 50;
+
+// .env (Vite): VITE_TEMPLATE_WORKBOOK_ID=123
+const TEMPLATE_WORKBOOK_ID = import.meta.env.VITE_TEMPLATE_WORKBOOK_ID;
 
 export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) {
   const fileInputRef = useRef(null);
@@ -46,28 +53,48 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
     }
   }, [ownerId, role, onSuccess, onError]);
 
-  // input change
   const onInputChange = (e) => {
     const file = e.target.files?.[0];
     ingest(file);
-    e.target.value = ""; // aynı dosyayı tekrar seçebilmek için sıfırla
+    e.target.value = ""; // aynı dosyayı yeniden seçebilmek için
   };
 
-  // drag events
-  const onDragOver = (e) => { e.preventDefault(); e.stopPropagation(); setDragOver(true); };
-  const onDragEnter = (e) => { e.preventDefault(); e.stopPropagation(); setDragOver(true); };
+  const onDragOver  = (e) => { e.preventDefault(); e.stopPropagation(); setDragOver(true);  };
+  const onDragEnter = (e) => { e.preventDefault(); e.stopPropagation(); setDragOver(true);  };
   const onDragLeave = (e) => { e.preventDefault(); e.stopPropagation(); setDragOver(false); };
-  const onDrop = (e) => {
+  const onDrop      = (e) => {
     e.preventDefault(); e.stopPropagation(); setDragOver(false);
     const file = e.dataTransfer.files?.[0];
     ingest(file);
   };
 
-  // template indir
-  const handleDownloadTemplate = () => {
-    const TEMPLATE_WORKBOOK_ID = 152; // statik id
-    excelExportService.downloadWorkbookXlsx(TEMPLATE_WORKBOOK_ID)
-      .catch(err => console.error("Template download failed", err));
+  // Fallback: İstemcide basit bir template üretip indir
+  const downloadClientTemplate = () => {
+    const wb = XLSX.utils.book_new();
+    const headers = [["Name", "Age", "Email"]]; // İstediğin default şema
+    const ws = XLSX.utils.aoa_to_sheet(headers);
+    XLSX.utils.book_append_sheet(wb, ws, "Template");
+    const ab = XLSX.write(wb, { type: "array", bookType: "xlsx" });
+    const blob = new Blob([ab], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "template.xlsx"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadTemplate = async () => {
+    // 1) Env’den ID geldiyse API’den indir
+    if (TEMPLATE_WORKBOOK_ID) {
+      try {
+        await excelExportService.downloadWorkbookXlsx(TEMPLATE_WORKBOOK_ID);
+        return;
+      } catch (err) {
+        console.warn("Remote template indirilemedi, local fallback:", err);
+        // düş ve local fallback’e geç
+      }
+    }
+    // 2) Env yoksa veya backend 404/500: local fallback
+    downloadClientTemplate();
   };
 
   return (
@@ -100,7 +127,7 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
         <img src={upload_logo} alt="upload_logo" />
         <h2>Drag and drop to upload your file or click to choose file</h2>
 
-        {/* butonun kendi tıklaması alanın click'ini tetiklemesin */}
+        {/* Bu buton, container click'ini tetiklemesin */}
         <Button onClick={(e) => { e.stopPropagation(); handleDownloadTemplate(); }}>
           Download Template
         </Button>
