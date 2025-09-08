@@ -62,4 +62,24 @@ export const EXCELSHEETS_ENDPOINTS = {
   GET_ALL_SHEET_BY_USER_ID: (id) => `/excelsheets/user/${id}`,
 };
 
+export const EXPORT_ENDPOINTS = {
+  // SHEET
+  SHEET_XLSX: (detailsId, header = true) =>
+    `/export/sheet/${detailsId}.xlsx?header=${header}`,
+  SHEET_CSV: (detailsId, header = true) =>
+    `/export/sheet/${detailsId}.csv?header=${header}`,
+
+  // WORKBOOK
+  WORKBOOK_XLSX: (workbookId, header = true) =>
+    `/export/workbook/${workbookId}.xlsx?header=${header}`,
+  WORKBOOK_ZIP: (workbookId, header = true) =>
+    `/export/workbook/${workbookId}.zip?header=${header}`,
+};
+
+export const POST_EXCEL_ENDPOINTS = {
+  WORKBOOK: '/api/ingest/workbook', // POST (multipart/form-data): file, ownerId, role?
+};
+
+
+
 
