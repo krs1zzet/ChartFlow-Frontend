@@ -63,7 +63,7 @@ function autosizeFromData(data, minPx = 60, maxPx = 420) {
   return widths;
 }
 
-export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", onPosted, onError }) {
+export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER",filename, onPosted, onError }) {
   const [boxRef, { width, height }] = useElementSize();
   const [hotData, setHotData] = useState([[""]]);
   const [colCount, setColCount] = useState(DEFAULT_COLS);
@@ -137,22 +137,18 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", 
 
       setPosting(true);
 
-      // 1) Yeni workbook oluştur
       const newWb = XLSX.utils.book_new();
-
-      // (İstersen sadece currentSheet’i gönder; çoklu sheet gerekirse
-      //  orijinal workbook’tan diğerlerini de ekleyebilirsin.)
       const ws = XLSX.utils.aoa_to_sheet(hotData);
       XLSX.utils.book_append_sheet(newWb, ws, currentSheet || "Sheet1");
 
-      // 2) XLSX’e çevir (Blob)
       const wbout = XLSX.write(newWb, { type: "array", bookType: "xlsx" });
-      const blob = new Blob([wbout], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
+      const blob = new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 
-      // 3) POST ingest (mevcut endpoint)
-      const res = await postEditedWorkbook(blob, ownerId, role, "edited.xlsx");
+      // filename yoksa fallback ve uzantı garantisi
+      const base = filename && filename.trim().length > 0 ? filename.trim() : `workbook-${workbookId}.xlsx`;
+      const finalName = base.toLowerCase().endsWith(".xlsx") ? base : `${base}.xlsx`;
+
+      const res = await postEditedWorkbook(blob, ownerId, workbookId, role, finalName);
       onPosted?.(res);
     } catch (e) {
       console.error(e);
@@ -160,7 +156,8 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", 
     } finally {
       setPosting(false);
     }
-  }, [ownerId, role, hotData, currentSheet, onPosted, onError]);
+  // 👇 filename dependency eklendi
+  }, [ownerId, role, hotData, currentSheet, onPosted, onError, filename, workbookId]);
 
   return (
     <div className="rounded-2xl border bg-white">

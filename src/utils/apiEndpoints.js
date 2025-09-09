@@ -78,6 +78,7 @@ export const EXPORT_ENDPOINTS = {
 
 export const POST_EXCEL_ENDPOINTS = {
   WORKBOOK: '/ingest/workbook', // POST (multipart/form-data): file, ownerId, role?
+  WORKBOOK_EDIT: '/ingest/workbook-edit'
 };
 
 

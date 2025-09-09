@@ -13,9 +13,11 @@ createSheet: (payload) => {
     });
 },
 
-getExcelSheetById :(id) => {
-  return api.get(EXCELSHEETS_ENDPOINTS.GET_SHEET_BY_ID(id));
-},
+// excelSheetsService.js
+getExcelSheetById: (id) =>
+  api.get(EXCELSHEETS_ENDPOINTS.GET_SHEET_BY_ID(id))
+     .then(res => res.data),   // <-- mutlaka data
+
 
 getAllExcelSheets: () =>{
   return api.get(EXCELSHEETS_ENDPOINTS.GET_ALL_SHEETS);

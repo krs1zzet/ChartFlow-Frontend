@@ -43,7 +43,7 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
 
     try {
       setLoading(true);
-      const res = await postExcelService.ingestWorkbook(file, ownerId, role);
+      const res = await postExcelService.ingestWorkbook(file, ownerId, role,);
       onSuccess?.(res);
     } catch (e) {
       console.error(e);

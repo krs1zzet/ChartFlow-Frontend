@@ -1,5 +1,6 @@
 import { EXPORT_ENDPOINTS } from "../utils/apiEndpoints";
 import api from "./api";
+import editExcelService from "./editExcelService";
 import postExcelService from "./postExcelService";
 
 export async function fetchWorkbookXlsx(workbookId) {
@@ -9,11 +10,9 @@ export async function fetchWorkbookXlsx(workbookId) {
     return res.data; // Blob
   }
   
-  export async function postEditedWorkbook(fileBlob, ownerId, role = "OWNER", filename = "edited.xlsx") {
-    // Blob'u File'a çevir
+  export async function postEditedWorkbook(fileBlob, ownerId, workbookId, role = "OWNER", filename ) {
     const file = new File([fileBlob], filename, {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
-    // Var olan ingest endpointini kullan
-    return postExcelService.ingestWorkbook(file, ownerId, role);
+    return editExcelService.ingestWorkbook(file, ownerId, workbookId, role);
   }
