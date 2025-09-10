@@ -35,8 +35,30 @@ getAllSheetsByUserId: (userId) =>
        console.log("[excelSheetsService] raw res.data:", res.data);
        return res.data; // <--- DÖNEN ŞEY BU OLSUN
      }),
-// diğerleri...
+
+     ///update sheet page with this new method 
+
+     updateSheetById: (id, payload) => {
+      return api.put(EXCELSHEETS_ENDPOINTS.UPDATE_SHEET(id), payload)
+        .then((response) => {
+          console.log('Excel workbook updated successfully');
+          return response;
+        });
+    },
+
+    updateSheetNameById: (id, name) => {
+      return api.put(
+        EXCELSHEETS_ENDPOINTS.UPDATE_SHEET_NAME(id),
+        { name }, // JSON body
+        { headers: { 'Content-Type': 'application/json' } }
+      );
+    },
+    
+    
 };
+
+
+
 
 
 

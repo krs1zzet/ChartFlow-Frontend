@@ -4,11 +4,12 @@ import { HotTable } from "@handsontable/react";
 import "handsontable/dist/handsontable.full.css";
 import { fetchWorkbookXlsx, postEditedWorkbook } from "../services/workBookEditService";
 
+
+
 const DEFAULT_ROWS = 150;
 const DEFAULT_COLS = 40;
 const DEFAULT_SPARE_ROWS = 30;
 const EDITOR_HEIGHT_VH = 60; // 60vh = sayfa yüksekliğinin %60'ı
-
 
 function useElementSize() {
   const ref = useRef(null);
@@ -45,6 +46,35 @@ const toColLabel = (n) => {
   return s;
 };
 
+// Trailing boş satır/sütunları kırp (POST boyutunu azaltır)
+function trimAoA(aoa) {
+  if (!Array.isArray(aoa) || aoa.length === 0) return [[]];
+
+  // En alttan boş satırları at
+  let lastRow = aoa.length - 1;
+  const isEmptyRow = (row) => !row || row.every((cell) => cell == null || cell === "");
+  while (lastRow >= 0 && isEmptyRow(aoa[lastRow])) lastRow--;
+  if (lastRow < 0) return [[]];
+  const trimmedRows = aoa.slice(0, lastRow + 1);
+
+  // En sağdan tamamen boş sütunları at
+  let maxCols = 0;
+  for (const r of trimmedRows) maxCols = Math.max(maxCols, r.length);
+  let lastCol = maxCols - 1;
+  const isEmptyCol = (c) => trimmedRows.every((row) => (row?.[c] == null || row[c] === ""));
+  while (lastCol >= 0 && isEmptyCol(lastCol)) lastCol--;
+
+  if (lastCol < 0) return [[]];
+
+  return trimmedRows.map((row) => {
+    const copy = Array.isArray(row) ? [...row] : [];
+    copy.length = Math.min(copy.length, lastCol + 1);
+    // eksik hücreleri doldur
+    while (copy.length < lastCol + 1) copy.push("");
+    return copy;
+  });
+}
+
 function autosizeFromData(data, minPx = 60, maxPx = 420) {
   if (!Array.isArray(data) || data.length === 0) return [];
   const colCount = Math.max(...data.map((r) => (Array.isArray(r) ? r.length : 0)));
@@ -63,7 +93,7 @@ function autosizeFromData(data, minPx = 60, maxPx = 420) {
   return widths;
 }
 
-export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER",filename, onPosted, onError }) {
+export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", filename, onPosted, onError }) {
   const [boxRef, { width, height }] = useElementSize();
   const [hotData, setHotData] = useState([[""]]);
   const [colCount, setColCount] = useState(DEFAULT_COLS);
@@ -109,7 +139,7 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER",f
     return { aoa, cols: maxCols };
   };
 
-  const loadSheet = (wb, name) => {
+  const loadSheet = useCallback((wb, name) => {
     const sheet = wb.Sheets[name];
     let parsed = XLSX.utils.sheet_to_json(sheet, {
       header: 1,
@@ -126,21 +156,37 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER",f
     setColWidths(autoW.length ? autoW : new Array(Math.max(cols, DEFAULT_COLS)).fill(100));
     setRowHeights(new Array(Math.max(DEFAULT_ROWS, nextData.length)).fill(24));
     setCurrentSheet(name);
-  };
+  }, []);
+
+  // Aktif sheet'i workbook'a geri yaz (önemli!)
+  const saveCurrentIntoWorkbook = useCallback(() => {
+    if (!workbook || !currentSheet) return;
+    const trimmed = trimAoA(hotData);
+    const ws = XLSX.utils.aoa_to_sheet(trimmed);
+    workbook.Sheets[currentSheet] = ws;
+  }, [workbook, currentSheet, hotData]);
 
   const colHeaders = Array.from({ length: colCount }, (_, i) => toColLabel(i));
 
-  // “İlerle/Kaydet”: HOT verisini XLSX’e çevir → POST ingest
+  // “İlerle/Kaydet”: Tüm sheet'leri POST et
   const handlePost = useCallback(async () => {
     try {
       if (!ownerId) throw new Error("ownerId gerekli");
 
       setPosting(true);
 
-      const newWb = XLSX.utils.book_new();
-      const ws = XLSX.utils.aoa_to_sheet(hotData);
-      XLSX.utils.book_append_sheet(newWb, ws, currentSheet || "Sheet1");
+      // 1) Aktif sheet'i workbook'a geri yaz
+      saveCurrentIntoWorkbook();
 
+      // 2) Tüm sheet'lerden yeni bir workbook inşa et
+      const newWb = XLSX.utils.book_new();
+      (sheetNames || []).forEach((name) => {
+        const ws = workbook?.Sheets?.[name];
+        const safeWs = ws || XLSX.utils.aoa_to_sheet([[]]);
+        XLSX.utils.book_append_sheet(newWb, safeWs, name);
+      });
+
+      // 3) Yaz ve gönder
       const wbout = XLSX.write(newWb, { type: "array", bookType: "xlsx" });
       const blob = new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 
@@ -156,8 +202,7 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER",f
     } finally {
       setPosting(false);
     }
-  // 👇 filename dependency eklendi
-  }, [ownerId, role, hotData, currentSheet, onPosted, onError, filename, workbookId]);
+  }, [ownerId, role, filename, workbookId, onPosted, onError, saveCurrentIntoWorkbook, sheetNames, workbook]);
 
   return (
     <div className="rounded-2xl border bg-white">
@@ -173,7 +218,12 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER",f
             <select
               className="border rounded px-2 py-1 text-sm"
               value={currentSheet}
-              onChange={(e) => loadSheet(workbook, e.target.value)}
+              onChange={(e) => {
+                // önce mevcut sheet'i workbook'a yaz
+                saveCurrentIntoWorkbook();
+                // sonra seçilen sheet'i yükle
+                loadSheet(workbook, e.target.value);
+              }}
             >
               {sheetNames.map((n) => (
                 <option key={n} value={n}>{n}</option>
@@ -196,10 +246,9 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER",f
           data={hotData}
           colHeaders={colHeaders}
           rowHeaders={true}
-          width={width}          // useElementSize'dan gelen değerler
-        height={height}        // kutunun yükseklik ölçümü
-        stretchH="all"
-         
+          width={width}
+          height={height}
+          stretchH="all"
           licenseKey="non-commercial-and-evaluation"
           minRows={Math.max(DEFAULT_ROWS, hotData.length)}
           minSpareRows={DEFAULT_SPARE_ROWS}
@@ -237,3 +286,4 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER",f
     </div>
   );
 }
+

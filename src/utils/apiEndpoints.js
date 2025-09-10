@@ -58,6 +58,8 @@ export const EXCELSHEETS_ENDPOINTS = {
   GET_SHEET_BY_ID: (id) => `/excelsheets/${id}`,
   CREATE_SHEET: '/excelsheets',
   UPDATE_SHEET: (id) => `/excelsheets/${id}`,
+  UPDATE_SHEET_NAME: (id) => `/excelsheets/${id}/name`,
+
   DELETE_SHEET: (id) => `/excelsheets/${id}`,
   GET_ALL_SHEET_BY_USER_ID: (id) => `/excelsheets/user/${id}`,
 };

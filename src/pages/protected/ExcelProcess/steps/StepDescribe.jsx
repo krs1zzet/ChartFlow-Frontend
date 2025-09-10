@@ -4,21 +4,17 @@ import { useAuth } from "../../../../context/AuthContext";
 import FooterNav from "../components/FooterNav";
 import { useParams, useNavigate } from "react-router-dom";
 import excelSheetsService from "../../../../services/excelSheetService";
+
 export default function StepDescribe() {
   const { loading: authLoading, user, isAuthenticated } = useAuth();
   const { sheetId } = useParams(); // <-- URL'den al
-  const [filename,setFilename] = useState("");
+  const [filename, setFilename] = useState("");
   const navigate = useNavigate();
-
-  
 
   if (authLoading) return null;
   if (!isAuthenticated || !user?.id) {
     return <div className="p-6 text-red-600">Oturum bulunamadı.</div>;
   }
-
-
-  
 
   const WORKBOOK_ID = Number(sheetId); // <-- param -> number
   if (!WORKBOOK_ID) {
@@ -62,8 +58,8 @@ export default function StepDescribe() {
           <div className="w-full max-w-4xl">
             <ExcelTableEditor
               workbookId={WORKBOOK_ID} // useParams() ile gelen id
-              ownerId={user.id} // auth context’ten
-              role="OWNER" // sabit veya dinamik
+              ownerId={user.id}        // auth context’ten
+              role="OWNER"             // sabit veya dinamik
               filename={filename}
               onPosted={(res) => {
                 console.log("Kaydedildi:", res);
