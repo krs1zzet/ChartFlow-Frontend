@@ -83,6 +83,10 @@ export const POST_EXCEL_ENDPOINTS = {
   WORKBOOK_EDIT: '/ingest/workbook-edit'
 };
 
+export const GANTT_ENDPOINTS = {
+  
+}
+
 
 
 

@@ -1,0 +1,18 @@
+{
+    "compilerOptions": {
+      "target": "ES2022",
+      "module": "ESNext",
+      "moduleResolution": "Bundler",
+      "jsx": "react-jsx",
+      "allowJs": true,          // .js ve .jsx dosyaları projede kalsın
+      "checkJs": false,         // JS dosyalarında type-check istersen true yap
+      "noEmit": true,
+      "strict": true,
+      "skipLibCheck": true,
+      "resolveJsonModule": true,
+      "isolatedModules": true,  // Vite/ESBuild için iyi
+      "types": ["vite/client", "react", "react-dom"]
+    },
+    "include": ["src"]
+  }
+  

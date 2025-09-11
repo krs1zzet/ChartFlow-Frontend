@@ -1,6 +1,4 @@
-import { Navigate } from "react-router";
-import ExcelTableViewer from "../../../../components/ExcelTableViewer";
-import ExcelUploadViewer from "../../../../components/ExcelUploadViewer";
+
 import Upload from "../../../../components/Upload";
 import { useAuth } from "../../../../context/AuthContext";
 import FooterNav from "../components/FooterNav";

@@ -2,34 +2,44 @@ import { useEffect, useState } from "react";
 import ExcelTableEditor from "../../../../components/ExcelTableEditor";
 import { useAuth } from "../../../../context/AuthContext";
 import FooterNav from "../components/FooterNav";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate,useLocation } from "react-router-dom";
 import excelSheetsService from "../../../../services/excelSheetService";
+import { STEPS } from "../config/Stepsconfig";
 
 export default function StepDescribe() {
   const { loading: authLoading, user, isAuthenticated } = useAuth();
-  const { sheetId } = useParams(); // <-- URL'den al
-  const [filename, setFilename] = useState("");
+  const { sheetId } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  const [filename, setFilename] = useState("");
 
   if (authLoading) return null;
   if (!isAuthenticated || !user?.id) {
     return <div className="p-6 text-red-600">Oturum bulunamadı.</div>;
   }
 
-  const WORKBOOK_ID = Number(sheetId); // <-- param -> number
+  const WORKBOOK_ID = Number(sheetId);
   if (!WORKBOOK_ID) {
     return (
       <div className="p-6 text-red-600">
         Geçersiz workbook id.
-        <button
-          className="underline ml-2"
-          onClick={() => navigate("/app/sheets")}
-        >
+        <button className="underline ml-2" onClick={() => navigate("/app/sheets")}>
           Geri dön
         </button>
       </div>
     );
   }
+
+  // --- StepUpload'taki ile aynı base/idx/nextStep hesabı ---
+  const base = `/excelprocess/${WORKBOOK_ID}`;
+  const idx = STEPS.findIndex((s) => pathname.startsWith(`${base}/${s.path}`));
+  const nextStep = idx >= 0 && idx < STEPS.length - 1 ? STEPS[idx + 1].path : null;
+
+  const goNext = () => {
+    const target = nextStep ? `${base}/${nextStep}` : base;
+    navigate(target, { replace: true });
+  };
 
   useEffect(() => {
     (async () => {
@@ -37,9 +47,7 @@ export default function StepDescribe() {
         const sheet = await excelSheetsService.getExcelSheetById(WORKBOOK_ID);
         const raw = sheet?.name ?? "";
         const final = raw && !/\.(xlsx|xls)$/i.test(raw) ? `${raw}.xlsx` : raw;
-        console.log("[StepDescribe] sheet:", sheet);
-        console.log("[StepDescribe] filename decided:", final);
-        setFilename(final || `__EMPTY__`); // boşsa bilerek işaretleyelim
+        setFilename(final || `__EMPTY__`);
       } catch (e) {
         console.error("[StepDescribe] fetch error:", e);
         setFilename("__EMPTY__");
@@ -57,21 +65,35 @@ export default function StepDescribe() {
 
           <div className="w-full max-w-4xl">
             <ExcelTableEditor
-              workbookId={WORKBOOK_ID} // useParams() ile gelen id
-              ownerId={user.id}        // auth context’ten
-              role="OWNER"             // sabit veya dinamik
+              workbookId={WORKBOOK_ID}
+              ownerId={user.id}
+              role="OWNER"
               filename={filename}
               onPosted={(res) => {
                 console.log("Kaydedildi:", res);
-                // navigate(`/excelprocess/${WORKBOOK_ID}/next-step`);
+                goNext(); // kaydedince otomatik ilerle
               }}
               onError={(err) => {
                 console.error("Hata:", err);
               }}
             />
           </div>
+
+          {/* Manuel ilerleme butonu */}
+          <div className="w-full max-w-4xl flex justify-end">
+            <button
+              type="button"
+              onClick={goNext}
+              className="rounded-full bg-slate-900 text-white px-6 py-2 font-semibold hover:opacity-90 transition"
+            >
+              Proceed
+            </button>
+          </div>
         </div>
       </section>
+
+      {/* FooterNav bağımsız çalışıyorsa bırak; 
+          eğer Next tuşunu buradan kontrol etmek istersen FooterNav'a prop ekleyebilirsin. */}
       <FooterNav />
     </>
   );
