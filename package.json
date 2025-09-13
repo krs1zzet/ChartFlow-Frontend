@@ -19,6 +19,7 @@
     "@univerjs/sheets": "^0.10.6",
     "@univerjs/ui": "^0.10.6",
     "axios": "^1.11.0",
+    "exceljs": "^4.4.0",
     "handsontable": "^16.0.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",

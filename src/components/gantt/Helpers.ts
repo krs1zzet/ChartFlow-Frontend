@@ -75,6 +75,34 @@ export const initTasks = (): Task[] => {
       project: "ProjectSample",
     },
     {
+      start: new Date(d.getFullYear(), d.getMonth(), 1),
+      end: new Date(d.getFullYear(), d.getMonth(), 15),
+      name: "Some Project",
+      id: "ProjectSample2",
+      progress: 25,
+      type: "project",
+      hideChildren: false,
+    },
+    {
+      start: new Date(d.getFullYear(), d.getMonth(), 15),
+      end: new Date(d.getFullYear(), d.getMonth(), 15),
+      name: "Release2",
+      id: "Task-9",
+      progress: Math.min(100, d.getMonth()), // 0..11 -> güvenli
+      type: "task",
+      dependencies: ["Task-4"],
+      project: "ProjectSample2",
+    },{
+      start: new Date(d.getFullYear(), d.getMonth(), 15),
+      end: new Date(d.getFullYear(), d.getMonth(), 15),
+      name: "Release3",
+      id: "Task-10",
+      progress: Math.min(100, d.getMonth()), // 0..11 -> güvenli
+      type: "task",
+      dependencies: ["Task-9"],
+      project: "ProjectSample2",
+    },
+    {
       start: new Date(d.getFullYear(), d.getMonth(), 18),
       end: new Date(d.getFullYear(), d.getMonth(), 19),
       name: "Party Time",
