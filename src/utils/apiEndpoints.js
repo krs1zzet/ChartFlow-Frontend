@@ -84,6 +84,7 @@ export const POST_EXCEL_ENDPOINTS = {
 };
 
 export const GANTT_ENDPOINTS = {
+  GET_GANTT_DATA_BY_WORKBOOK_ID: (id) => `/gantt/${id}`,
   
 }
 

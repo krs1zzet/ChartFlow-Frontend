@@ -78,99 +78,46 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
 
  // utils/downloadClientTemplate.js
 
- const downloadClientTemplate = async () => {
-  const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet("Tasks", { views: [{ state: "frozen", ySplit: 1 }] });
+ const downloadClientTemplate = () => {
+  const wb = XLSX.utils.book_new();
 
-  // ---- Kolonlar (key YOK) ----
-  ws.columns = [
-    { header: "Haftalik Çalışma Saati", width: 28 }, // A
-    { header: "Görev Tipi", width: 36 }, // B
-    { header: "Görev İsmi", width: 34 }, // C
-    { header: "Kök Proje", width: 36 }, // D
-    { header: "Proje Başlangıç Tarihi", width: 28 }, // E
-    { header: "Bağımlı Olunan Görev", width: 44 }, // F
-    { header: "Efor", width: 34 }, // G
+  // 1) "proje" sheet
+  const headersProje = ["proje_ismi", "haftalik_calisma_saati", "proje_baslangic_tarihi"];
+  const rowsProje = [
+    ["MI", 5, "2025-09-23"],
   ];
-  ws.getRow(1).font = { bold: true };
+  const wsProje = XLSX.utils.aoa_to_sheet([headersProje, ...rowsProje]);
+  wsProje["!cols"] = [{ wch: 16 }, { wch: 26 }, { wch: 22 }];
+  XLSX.utils.book_append_sheet(wb, wsProje, "projeler");
 
-  // Kolon indeksleri (key yerine numara kullanıyoruz)
-  const COL_WEEKLY = 1;
-  const COL_TYPE = 2;
-  const COL_NAME = 3;
-  const COL_PARENT = 4;
-  const COL_START = 5;
-  const COL_DEPS = 6;
-  const COL_EFFORT = 7;
+  // 2) "gorevler" sheet
+  const headersGorevler = ["gorev_ismi", "proje", "efor", "bagimlilik"];
+  const rowsGorevler = [
+    ["task-1", "MI", 2, ""],
+    ["task-2", "MI", 1, "task-1"],
+    ["task-3","MI",4,"task-2"],
+    ["task-4","MI",1,""],
+    ["task-5","MI",3,""],
+    ["task-6","MI",2,"task-5"],
+    ["task-7","MI",2,"task-5"],
+  ];
+  const wsGorevler = XLSX.utils.aoa_to_sheet([headersGorevler, ...rowsGorevler]);
+  wsGorevler["!cols"] = [{ wch: 18 }, { wch: 10 }, { wch: 8 }, { wch: 18 }];
+  XLSX.utils.book_append_sheet(wb, wsGorevler, "gorevler");
 
-  // Örnek satır (opsiyonel)
-  ws.addRow([
-    5,                 // haftalık saat (projeler için default 5)
-    "project",         // görev tipi
-    "Project-Alpha",   // isim
-    "",                // parent (yok)
-    new Date(),        // başlangıç tarihi (dd.mm.yyyy olarak gösterilecek)
-    "",                // bağımlılıklar
-    0,                 // efor
-  ]);
-
-  // Tarih formatı (E sütunu)
-  ws.getColumn(COL_START).numFmt = "dd.mm.yyyy";
-
-  // Data validation: TYPE (B2:B500) — inline list, helper sheet yok
-  const TYPE_LIST = ["task", "project", "milestone"].join(",");
-  for (let r = 2; r <= 500; r++) {
-    ws.getCell(r, COL_TYPE).dataValidation = {
-      type: "list",
-      allowBlank: true,
-      formulae: [`"${TYPE_LIST}"`],
-      showErrorMessage: true,
-      errorTitle: "Geçersiz",
-      error: `Şunlardan birini seçiniz: task, project, milestone`,
-    };
-  }
-
-  // Data validation: Haftalık saat (A2:A500) — 1..80 arası tam sayı
-  for (let r = 2; r <= 500; r++) {
-    ws.getCell(r, COL_WEEKLY).dataValidation = {
-      type: "whole",
-      operator: "between",
-      formulae: [1, 80],
-      allowBlank: true,
-      showErrorMessage: true,
-      errorTitle: "Geçersiz",
-      error: "1 ile 80 arasında bir tam sayı giriniz",
-    };
-  }
-
-  // Data validation: Efor (G2:G500) — 0..100000 arası tam sayı (ihtiyaca göre daralt)
-  for (let r = 2; r <= 500; r++) {
-    ws.getCell(r, COL_EFFORT).dataValidation = {
-      type: "whole",
-      operator: "between",
-      formulae: [0, 100000],
-      allowBlank: true, // task/milestone için zorunluysa UI tarafında kontrol edebilirsin
-      showErrorMessage: true,
-      errorTitle: "Geçersiz",
-      error: "0 ve üzeri bir tam sayı giriniz",
-    };
-  }
-
-  // İndir
-  const buf = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buf], {
+  // 3) indir
+  const ab = XLSX.write(wb, { type: "array", bookType: "xlsx" });
+  const blob = new Blob([ab], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   });
   const url = URL.createObjectURL(blob);
+
   const a = document.createElement("a");
   a.href = url;
   a.download = "gantt-template.xlsx";
-  document.body.appendChild(a);
   a.click();
-  a.remove();
   URL.revokeObjectURL(url);
 };
-
 
 
   const handleDownloadTemplate = async () => {

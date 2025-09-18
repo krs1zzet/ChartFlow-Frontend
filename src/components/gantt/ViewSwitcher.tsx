@@ -5,7 +5,7 @@ import { ViewMode } from "@rsagiev/gantt-task-react-19";
 type ViewSwitcherProps = {
   isChecked: boolean;
   onViewListChange: (checked: boolean) => void;
-  onViewModeChange: (viewMode: ViewMode) => void;
+  onViewModeChange: (viewMode: ViewMode) => void; // <-- ViewMode bekle
 };
 
 const ViewSwitcher: React.FC<ViewSwitcherProps> = ({

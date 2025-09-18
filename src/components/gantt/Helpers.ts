@@ -17,10 +17,10 @@ export const initTasks = (): Task[] => {
     },
     {
       start: new Date(d.getFullYear(), d.getMonth(), 1),
-      end: new Date(d.getFullYear(), d.getMonth(), 2, 12, 28),
+      end: new Date(d.getFullYear(), d.getMonth(), 17, 12, 28),
       name: "Idea",
       id: "Task-0",
-      progress: 20, // 0..100 aralığında olmalı
+      progress: 20, // 0..100 aralığında olmalı 
       type: "task",
       project: "ProjectSample",
     },
@@ -40,7 +40,7 @@ export const initTasks = (): Task[] => {
       name: "Discussion with team",
       id: "Task-2",
       progress: 10,
-      dependencies: ["Task-1"],
+      dependencies: ["Task-0","Task-1"],
       type: "task",
       project: "ProjectSample",
     },
