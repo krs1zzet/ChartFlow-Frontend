@@ -2,7 +2,7 @@
 import { useParams } from "react-router";
 import { useRef, useState, useEffect } from "react";
 import FooterNav from "../components/FooterNav";
-import GanttDemo from "../../../../components/gantt/GanttChart";
+import GanttDemo from "../../../../components/gantt/rsagiev/GanttChart";
 import { ViewMode } from "@rsagiev/gantt-task-react-19";
 import html2canvas from "html2canvas";
 import ExcelJS from "exceljs";

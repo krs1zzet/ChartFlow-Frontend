@@ -11,8 +11,11 @@
       "skipLibCheck": true,
       "resolveJsonModule": true,
       "isolatedModules": true,  // Vite/ESBuild için iyi
-      "types": ["vite/client", "react", "react-dom"]
+      "types": ["vite/client", "react", "react-dom","node"]
     },
     "include": ["src"]
   }
+  
+  
+  
   
