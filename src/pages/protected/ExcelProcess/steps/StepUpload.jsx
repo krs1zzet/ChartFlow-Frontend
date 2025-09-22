@@ -6,74 +6,10 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { STEPS } from "../config/Stepsconfig";
 import { useEffect, useState } from "react";
 import excelSheetsService from "../../../../services/excelSheetService";
+import TemplatePicker from "../../../../components/TemplateSelector";
 
 // --- küçük yardımcı: public/ExcelTemplates altındaki dosyaları seçenek olarak sun ---
-function TemplatePicker() {
-  // public/ExcelTemplates/...   (Vite/CRA'de public kökü '/')
-  const templates = [
-    {
-      id: "base",
-      label: "Genel (Base) Template",
-      href: "/ExcelTemplates/gantt-base-template.xlsx",
-      desc: "Genel amaçlı başlangıç şablonu",
-    },
-    {
-      id: "tm",
-      label: "Ticari Pazarlama (TP) Template",
-      href: "/ExcelTemplates/gantt-tp-template.xlsx",
-      desc: "Ticari Pazarlama senaryosu",
-    },
-    {
-      id: "hr",
-      label: "İK (HR) Template",
-      href: "/ExcelTemplates/gantt-hr-template.xlsx",
-      desc: "Onboarding/Eğitim senaryosu",
-    },
-    {
-      id: "sales",
-      label: "Satış Template",
-      href: "/ExcelTemplates/gantt-sales-template.xlsx",
-      desc: "Satış-Pipeline/Kampanya senaryosu",
-    },
-  ];
 
-  const [pick, setPick] = useState(templates[0].id);
-  const active = templates.find((t) => t.id === pick) ?? templates[0];
-
-  return (
-    <div className="w-full max-w-3xl">
-      <div className="mb-2 text-sm text-slate-600">
-        Senaryoya uygun Excel şablonunu indir:
-      </div>
-
-      <div className="flex flex-col md:flex-row gap-2 md:items-center">
-        <select
-          className="border rounded-md px-3 py-2 text-sm bg-white"
-          value={pick}
-          onChange={(e) => setPick(e.target.value)}
-          aria-label="Template seç"
-        >
-          {templates.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-
-        <a
-          href={active.href}
-          download
-          className="inline-flex items-center justify-center rounded-md bg-indigo-600 text-white px-3 py-2 text-sm hover:bg-indigo-700"
-          title={active.desc}
-        >
-          Download Template
-        </a>
-
-        <span className="text-xs text-slate-500 md:ml-2">{active.desc}</span>
-      </div>
-    </div>
-  );
-}
 
 export default function StepUpload() {
   const { loading: authLoading, user, isAuthenticated } = useAuth();
@@ -150,10 +86,7 @@ export default function StepUpload() {
             </div>
           </details>
 
-          {/* Template seçici */}
-          <TemplatePicker />
 
-          {/* Mevcut dosya bilgisi */}
           {!!sheetId && !!existingFileName && (
             <div className="w-full max-w-3xl rounded-lg border border-slate-200 bg-slate-50 p-3 flex items-center">
               <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-md bg-white border">
@@ -169,7 +102,7 @@ export default function StepUpload() {
           )}
 
           {/* Upload alanı */}
-          <div className="w-full max-w-3xl">
+          <div className="w-full max-w-4xl">
             <Upload
               ownerId={user.id}
               role="OWNER"
