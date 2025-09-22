@@ -57,6 +57,8 @@ export default function StepViz() {
               workbookId={sheetId}
               initialViewMode={ViewMode.Day}
               initialShowList={true}
+              height={720}              // 🔒 sabit yükseklik
+
             />
           ) : (
             <>
@@ -65,7 +67,6 @@ export default function StepViz() {
               {!loading && !err && (
                 <GanttGoogle
                   items={googleItems}
-                  // height={700}           // ❌ kaldır
                   trackHeight={28}
                   percentEnabled={true}
                   criticalPath={false}
