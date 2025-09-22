@@ -146,7 +146,7 @@ useEffect(() => {
     <div className="min-h-screen bg-slate-100">
       <main className="mx-auto w-full max-w-5xl px-4 py-8">
         <div className="mb-4 flex items-center justify-between">
-          <h1 className="text-slate-800 font-semibold">Dosyalar</h1>
+          <h1 className="text-slate-800 font-semibold">Folders</h1>
           <div className="flex items-center gap-2">
             <button className="rounded-lg px-3 py-1.5 bg-white border border-slate-200 shadow-sm hover:bg-slate-50">
               ⬛

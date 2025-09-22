@@ -38,7 +38,7 @@ export default function StepPublish() {
   const [googleItems, setGoogleItems] = useState([]);
   const googleHostRef = useRef(null);
   const googleReadyRef = useRef(false);
-  const [googleReady, setGoogleReady] = useState(false); // ✅ UI tetikleyen state
+  const [googleReady, setGoogleReady] = useState(false); // UI tetikleyen state
 
   // workbook değiştiğinde hazır bilgisini sıfırla
   useEffect(() => {
@@ -81,6 +81,13 @@ export default function StepPublish() {
     a.click();
     document.body.removeChild(a);
   };
+
+  function fmtYMDLocal(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
 
   const handleExportPng = async () => {
     try {
@@ -143,6 +150,8 @@ export default function StepPublish() {
   // ---------- EXCEL ORTAK YARDIMCILAR ----------
   const startOfDay = (d) =>
     new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const endOfDay = (d) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
   const addDays = (d, n) => {
     const x = new Date(d);
     x.setDate(x.getDate() + n);
@@ -158,7 +167,42 @@ export default function StepPublish() {
   const endOfMonth = (d) => new Date(d.getFullYear(), d.getMonth() + 1, 0);
   const overlaps = (a1, a2, b1, b2) => a1 <= b2 && a2 >= b1;
 
-  // Day/Week/Month timeline slotlarını üret
+  // --- helper: timeline üstüne "Ay Yıl" satırı (sütun tarihine göre, ardışık aynı ayları birleştir) ---
+  function addMonthHeaderRow(ws, baseHeaderLen, slots, locale = "tr-TR") {
+    // boş hücrelerle bir satır ekle (üst grup satırı)
+    const monthRow = ws.addRow([
+      ...Array(baseHeaderLen).fill(""),
+      ...Array(slots.length).fill(""),
+    ]);
+    monthRow.font = { bold: true };
+
+    const startCol = baseHeaderLen + 1;
+
+    let i = 0;
+    while (i < slots.length) {
+      const s = slots[i].start; // bu sütunun tarihi → ay hesaplaması bununla yapılır
+      const key = `${s.getFullYear()}-${s.getMonth()}`;
+      let j = i + 1;
+      while (j < slots.length) {
+        const s2 = slots[j].start;
+        const key2 = `${s2.getFullYear()}-${s2.getMonth()}`;
+        if (key2 !== key) break;
+        j++;
+      }
+      // i..j-1 aralığını birleştir
+      const c1 = startCol + i;
+      const c2 = startCol + j - 1;
+      ws.mergeCells(monthRow.number, c1, monthRow.number, c2);
+      const cell = monthRow.getCell(c1);
+      cell.value = s.toLocaleDateString(locale, {
+        month: "long",
+        year: "numeric",
+      }); // örn: "Ekim 2025"
+      cell.alignment = { horizontal: "center" };
+      i = j;
+    }
+  }
+
   function buildTimeline(mode, minStart, maxEnd) {
     const slots = [];
     if (!isFinite(minStart.getTime()) || !isFinite(maxEnd.getTime()))
@@ -171,7 +215,7 @@ export default function StepPublish() {
         const s = startOfDay(c),
           e = new Date(s);
         e.setHours(23, 59, 59, 999);
-        slots.push({ label: s.toISOString().slice(0, 10), start: s, end: e });
+        slots.push({ label: fmtYMDLocal(s), start: s, end: e }); // ✅ yerel
         c = addDays(c, 1);
       }
       return slots;
@@ -182,9 +226,9 @@ export default function StepPublish() {
         last = startOfISOWeek(maxEnd);
       while (c <= last) {
         const s = startOfDay(c);
-        const e = addDays(s, 6);
-        e.setHours(23, 59, 59, 999);
-        const label = s.toISOString().slice(0, 10);
+        const e = endOfDay(addDays(s, 6));
+        // ✅ w-1 yerine haftanın başlangıç tarihi
+        const label = fmtYMDLocal(s);
         slots.push({ label, start: s, end: e });
         c = addDays(c, 7);
       }
@@ -217,10 +261,10 @@ export default function StepPublish() {
 
     const validStarts = allTasks
       .map((t) => t?.start?.getTime?.())
-      .filter((v) => Number.isFinite(v));
+      .filter(Number.isFinite);
     const validEnds = allTasks
       .map((t) => t?.end?.getTime?.())
-      .filter((v) => Number.isFinite(v));
+      .filter(Number.isFinite);
     if (!validStarts.length || !validEnds.length) return;
 
     const minStart = new Date(Math.min(...validStarts));
@@ -229,30 +273,71 @@ export default function StepPublish() {
     const slots = buildTimeline(mode, minStart, maxEnd);
     if (!slots.length) return;
 
+    // --- header: project ilk sütun; id yok ---
     const header = [
-      "id",
+      "project",
       "name",
       "type",
       "start",
       "end",
+      "duration",
       "progress",
-      "project",
       "dependencies",
     ];
     const slotHeaders = slots.map((s) => s.label);
 
-    ws.addRow([...header, ...slotHeaders]);
-    ws.getRow(1).font = { bold: true };
+    // --- üst ay satırı: day ve week modlarında, her sütunun gerçek tarihine göre gruplayıp birleştir ---
+    const addMonthHeaderRow = () => {
+      const monthRow = ws.addRow([
+        ...Array(header.length).fill(""),
+        ...Array(slotHeaders.length).fill(""),
+      ]);
+      monthRow.font = { bold: true };
+      const startCol = header.length + 1;
+
+      let i = 0;
+      while (i < slots.length) {
+        const s = slots[i].start;
+        const key = `${s.getFullYear()}-${s.getMonth()}`;
+
+        let j = i + 1;
+        while (j < slots.length) {
+          const s2 = slots[j].start;
+          const key2 = `${s2.getFullYear()}-${s2.getMonth()}`;
+          if (key2 !== key) break;
+          j++;
+        }
+
+        const c1 = startCol + i;
+        const c2 = startCol + j - 1;
+        ws.mergeCells(monthRow.number, c1, monthRow.number, c2);
+        const cell = monthRow.getCell(c1);
+        cell.value = s.toLocaleDateString("tr-TR", {
+          month: "long",
+          year: "numeric",
+        }); // örn: "Ekim 2025"
+        cell.alignment = { horizontal: "center" };
+        i = j;
+      }
+    };
+
+    if (mode === "day" || mode === "week") {
+      addMonthHeaderRow(); // ✅ ay etiketi: sütun tarihine göre
+    }
+
+    // --- ana başlık satırı (timeline etiketleri) ---
+    const headerRow = ws.addRow([...header, ...slotHeaders]);
+    headerRow.font = { bold: true };
 
     ws.columns = [
-      { width: 16 },
-      { width: 28 },
-      { width: 12 },
-      { width: 14 },
-      { width: 14 },
-      { width: 10 },
-      { width: 18 },
-      { width: 18 },
+      { width: 18 }, // project
+      { width: 28 }, // name
+      { width: 12 }, // type
+      { width: 14 }, // start
+      { width: 14 }, // end
+      { width: 10 }, // duration
+      { width: 10 }, // progress
+      { width: 18 }, // dependencies
       ...slotHeaders.map(() => ({
         width: mode === "month" ? 8 : mode === "week" ? 10 : 4,
       })),
@@ -264,19 +349,6 @@ export default function StepPublish() {
       const endStr =
         t?.end instanceof Date ? t.end.toISOString().slice(0, 10) : "";
 
-      const base = [
-        t?.id ?? "",
-        t?.name ?? "",
-        t?.type ?? "",
-        startStr,
-        endStr,
-        t?.progress ?? "",
-        t?.project ?? t?.projectId ?? "",
-        Array.isArray(t?.dependencies)
-          ? t.dependencies.join(",")
-          : t?.dependencies ?? "",
-      ];
-
       const tStart = t?.start instanceof Date ? startOfDay(t.start) : null;
 
       let tEnd = null;
@@ -287,7 +359,6 @@ export default function StepPublish() {
           raw.getMinutes() === 0 &&
           raw.getSeconds() === 0 &&
           raw.getMilliseconds() === 0;
-
         const inclusive = isMidnight ? new Date(raw.getTime() - 1) : raw;
         tEnd = new Date(
           inclusive.getFullYear(),
@@ -307,6 +378,46 @@ export default function StepPublish() {
         sFix = eFix;
         eFix = tmp;
       }
+
+      // duration: varsa t.duration, yoksa inclusive gün hesabı
+      const durationComputed =
+        sFix && eFix
+          ? Math.floor(
+              (new Date(
+                eFix.getFullYear(),
+                eFix.getMonth(),
+                eFix.getDate(),
+                23,
+                59,
+                59,
+                999
+              ) -
+                new Date(
+                  sFix.getFullYear(),
+                  sFix.getMonth(),
+                  sFix.getDate(),
+                  0,
+                  0,
+                  0,
+                  0
+                )) /
+                86400000
+            ) + 1
+          : "";
+      const durationCell = t?.duration ?? durationComputed;
+
+      const base = [
+        t?.project ?? t?.projectId ?? "",
+        t?.name ?? "",
+        t?.type ?? "",
+        startStr,
+        endStr,
+        durationCell,
+        t?.progress ?? "",
+        Array.isArray(t?.dependencies)
+          ? t.dependencies.join(",")
+          : t?.dependencies ?? "",
+      ];
 
       const cells = slots.map(({ start, end }) =>
         sFix && eFix && overlaps(sFix, eFix, start, end) ? "■" : ""
@@ -354,7 +465,14 @@ export default function StepPublish() {
       )
       .forEach(writeRow);
 
-    ws.views = [{ state: "frozen", ySplit: 1, xSplit: 8 }];
+    // ✅ iki satır başlık olan day/week'te  ySplit=2; month'ta 1
+    ws.views = [
+      {
+        state: "frozen",
+        ySplit: mode === "day" || mode === "week" ? 2 : 1,
+        xSplit: header.length,
+      },
+    ];
   }
 
   // ---------- EXCEL EXPORT: YENİ WORKBOOK (3 sheet: Day/Week/Month) ----------
@@ -484,6 +602,7 @@ export default function StepPublish() {
           <h2 className="text-xl font-semibold text-slate-800 mb-4 text-center">
             Publish &amp; Embed
           </h2>
+
           <details className="rounded-lg border border-slate-200 bg-slate-50 p-3 open:bg-slate-100">
             <summary className="cursor-pointer select-none text-sm font-medium text-slate-700">
               💡 Hints
@@ -505,10 +624,6 @@ export default function StepPublish() {
               </p>
             </div>
           </details>
-
-          <p className="text-slate-500 mb-4 text-center">
-            
-          </p>
 
           <div className="flex flex-wrap justify-center items-center gap-3">
             <button
@@ -596,7 +711,7 @@ export default function StepPublish() {
                         eventName: "ready",
                         callback: () => {
                           googleReadyRef.current = true;
-                          setGoogleReady(true); // ✅ re-render
+                          setGoogleReady(true); // re-render
                         },
                       },
                     ]}
