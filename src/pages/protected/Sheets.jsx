@@ -173,10 +173,8 @@ useEffect(() => {
 
         {!loading && !err && sheets.length === 0 && (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-500">
-            Henüz dosya yok.{" "}
-            <button className="underline underline-offset-4 hover:text-slate-700">
-              Yeni oluştur
-            </button>
+            There are no file yet.{" "}
+            
           </div>
         )}
 

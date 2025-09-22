@@ -58,10 +58,19 @@ export default function StepDescribe() {
   return (
     <>
       <section className="mx-auto max-w-5xl px-4 py-6">
+
         <div className="flex flex-col justify-center items-center space-y-8 rounded-2xl border bg-white p-12 pb-24">
           <h2 className="text-center text-2xl font-semibold text-slate-800 mb-2">
             Check & Describe Data
           </h2>
+          <details className="rounded-lg border border-slate-200 bg-slate-50 p-3 open:bg-slate-100">
+  <summary className="cursor-pointer select-none text-sm font-medium text-slate-700">💡 Hints</summary>
+  <div className="mt-2 space-y-2 text-sm text-slate-600">
+    <p>Veriyi kontrol et, gerekli düzenlemeleri yap ve açıklamaları ekle.</p>
+    <p><strong>Save/Submit</strong> ile kaydettiğinde değişiklikler workbook’a işlenir ve sonraki adıma geçebilirsin.</p>
+    <p>Kolon adları ve tarih formatlarını (YYYY-MM-DD) doğru kullan; Gantt üretimi bu alanlara dayanır.</p>
+  </div>
+</details>
 
           <div className="w-full max-w-4xl">
             <ExcelTableEditor
@@ -79,22 +88,12 @@ export default function StepDescribe() {
             />
           </div>
 
-          {/* Manuel ilerleme butonu */}
-          <div className="w-full max-w-4xl flex justify-end">
-            <button
-              type="button"
-              onClick={goNext}
-              className="rounded-full bg-slate-900 text-white px-6 py-2 font-semibold hover:opacity-90 transition"
-            >
-              Proceed
-            </button>
-          </div>
+         
         </div>
       </section>
 
       {/* FooterNav bağımsız çalışıyorsa bırak; 
           eğer Next tuşunu buradan kontrol etmek istersen FooterNav'a prop ekleyebilirsin. */}
-      <FooterNav />
     </>
   );
 }

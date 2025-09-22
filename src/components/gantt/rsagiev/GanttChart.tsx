@@ -184,9 +184,9 @@ const GanttDemo: React.FC<GanttDemoProps> = ({
             onDoubleClick={handleDblClick}
             onSelect={handleSelect}
             onExpanderClick={handleExpanderClick}
-            listCellWidth={showList ? "160px" : ""} // "" = listeyi gizle
+            listCellWidth={showList ? "120px" : ""} // "" = listeyi gizle
             ganttHeight={height ?? 1000}
-            columnWidth={columnWidth}
+            columnWidth={70}
           />
         </div>
       </div>

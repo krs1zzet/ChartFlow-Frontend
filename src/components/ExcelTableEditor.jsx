@@ -235,7 +235,7 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", 
             onClick={handlePost}
             className="rounded bg-blue-600 text-white px-3 py-1.5 text-sm hover:bg-blue-700 disabled:opacity-60"
           >
-            {posting ? "Gönderiliyor…" : "İlerle / Kaydet"}
+            {posting ? "Gönderiliyor…" : "Proceed "}
           </button>
         </div>
       </div>

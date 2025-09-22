@@ -38,6 +38,13 @@ export default function StepPublish() {
   const [googleItems, setGoogleItems] = useState([]);
   const googleHostRef = useRef(null);
   const googleReadyRef = useRef(false);
+  const [googleReady, setGoogleReady] = useState(false); // ✅ UI tetikleyen state
+
+  // workbook değiştiğinde hazır bilgisini sıfırla
+  useEffect(() => {
+    googleReadyRef.current = false;
+    setGoogleReady(false);
+  }, [WORKBOOK_ID]);
 
   // Google Gantt verisi (Publish ekranında gizli render)
   useEffect(() => {
@@ -52,13 +59,17 @@ export default function StepPublish() {
         setGoogleItems([]);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [WORKBOOK_ID]);
 
   // ---------- PNG EXPORT (Google Gantt) ----------
   const waitFonts = async () => {
     if (document.fonts?.ready) {
-      try { await document.fonts.ready; } catch {}
+      try {
+        await document.fonts.ready;
+      } catch {}
     }
   };
 
@@ -74,7 +85,7 @@ export default function StepPublish() {
   const handleExportPng = async () => {
     try {
       setBusy(true);
-      if (!googleReadyRef.current) await new Promise(r => setTimeout(r, 100));
+      if (!googleReady) await new Promise((r) => setTimeout(r, 100));
       await waitFonts();
 
       const host = googleHostRef.current;
@@ -111,7 +122,9 @@ export default function StepPublish() {
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             URL.revokeObjectURL(url);
             resolve();
-          } catch (e) { reject(e); }
+          } catch (e) {
+            reject(e);
+          }
         };
         img.onerror = reject;
         img.src = url;
@@ -128,8 +141,13 @@ export default function StepPublish() {
   };
 
   // ---------- EXCEL ORTAK YARDIMCILAR ----------
-  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const startOfDay = (d) =>
+    new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const addDays = (d, n) => {
+    const x = new Date(d);
+    x.setDate(x.getDate() + n);
+    return x;
+  };
   const startOfISOWeek = (d) => {
     const day = (d.getDay() + 6) % 7; // Mon=0 ... Sun=6
     const s = new Date(d);
@@ -143,172 +161,208 @@ export default function StepPublish() {
   // Day/Week/Month timeline slotlarını üret
   function buildTimeline(mode, minStart, maxEnd) {
     const slots = [];
-    if (!isFinite(minStart.getTime()) || !isFinite(maxEnd.getTime())) return slots;
+    if (!isFinite(minStart.getTime()) || !isFinite(maxEnd.getTime()))
+      return slots;
 
     if (mode === "day") {
-      let c = startOfDay(minStart), last = startOfDay(maxEnd);
+      let c = startOfDay(minStart),
+        last = startOfDay(maxEnd);
       while (c <= last) {
-        const s = startOfDay(c), e = new Date(s); e.setHours(23,59,59,999);
-        slots.push({ label: s.toISOString().slice(0,10), start: s, end: e });
+        const s = startOfDay(c),
+          e = new Date(s);
+        e.setHours(23, 59, 59, 999);
+        slots.push({ label: s.toISOString().slice(0, 10), start: s, end: e });
         c = addDays(c, 1);
       }
       return slots;
     }
 
     if (mode === "week") {
-      let c = startOfISOWeek(minStart), last = startOfISOWeek(maxEnd);
+      let c = startOfISOWeek(minStart),
+        last = startOfISOWeek(maxEnd);
       while (c <= last) {
-        const s = startOfDay(c);            // haftanın ilk günü (Pazartesi)
-        const e = addDays(s, 6); e.setHours(23,59,59,999);
-        const label = s.toISOString().slice(0, 10);   // <-- "YYYY-MM-DD"
+        const s = startOfDay(c);
+        const e = addDays(s, 6);
+        e.setHours(23, 59, 59, 999);
+        const label = s.toISOString().slice(0, 10);
         slots.push({ label, start: s, end: e });
         c = addDays(c, 7);
       }
       return slots;
     }
-    
 
     // month
-    let c = startOfMonth(minStart), last = startOfMonth(maxEnd);
+    let c = startOfMonth(minStart),
+      last = startOfMonth(maxEnd);
     while (c <= last) {
-      const s = startOfMonth(c), e = endOfMonth(s); e.setHours(23,59,59,999);
-      slots.push({ label: `${s.getFullYear()}-${String(s.getMonth()+1).padStart(2,"0")}`, start: s, end: e });
-      c = new Date(s.getFullYear(), s.getMonth()+1, 1);
+      const s = startOfMonth(c),
+        e = endOfMonth(s);
+      e.setHours(23, 59, 59, 999);
+      slots.push({
+        label: `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(
+          2,
+          "0"
+        )}`,
+        start: s,
+        end: e,
+      });
+      c = new Date(s.getFullYear(), s.getMonth() + 1, 1);
     }
     return slots;
   }
 
   // Tek bir worksheet’e grid yaz (mode: "day" | "week" | "month")
   function writeGanttGridToWorksheet(ws, allTasks, mode = "day") {
-  if (!Array.isArray(allTasks) || allTasks.length === 0) return;
+    if (!Array.isArray(allTasks) || allTasks.length === 0) return;
 
-  // ---- tarih aralığı (geçerli start/end'e sahip satırlar üzerinden) ----
-  const validStarts = allTasks
-    .map(t => t?.start?.getTime?.())
-    .filter(v => Number.isFinite(v));
-  const validEnds = allTasks
-    .map(t => t?.end?.getTime?.())
-    .filter(v => Number.isFinite(v));
+    const validStarts = allTasks
+      .map((t) => t?.start?.getTime?.())
+      .filter((v) => Number.isFinite(v));
+    const validEnds = allTasks
+      .map((t) => t?.end?.getTime?.())
+      .filter((v) => Number.isFinite(v));
+    if (!validStarts.length || !validEnds.length) return;
 
-  if (!validStarts.length || !validEnds.length) return;
+    const minStart = new Date(Math.min(...validStarts));
+    const maxEnd = new Date(Math.max(...validEnds));
 
-  const minStart = new Date(Math.min(...validStarts));
-  const maxEnd   = new Date(Math.max(...validEnds));
+    const slots = buildTimeline(mode, minStart, maxEnd);
+    if (!slots.length) return;
 
-  const slots = buildTimeline(mode, minStart, maxEnd);
-  if (!slots.length) return;
+    const header = [
+      "id",
+      "name",
+      "type",
+      "start",
+      "end",
+      "progress",
+      "project",
+      "dependencies",
+    ];
+    const slotHeaders = slots.map((s) => s.label);
 
-  // ---- başlıklar + kolon genişlikleri ----
-  const header = ["id", "name", "type", "start", "end", "progress", "project", "dependencies"];
-  const slotHeaders = slots.map(s => s.label);
+    ws.addRow([...header, ...slotHeaders]);
+    ws.getRow(1).font = { bold: true };
 
-  ws.addRow([...header, ...slotHeaders]);
-  ws.getRow(1).font = { bold: true };
-
-  ws.columns = [
-    { width: 16 }, // id
-    { width: 28 }, // name
-    { width: 12 }, // type
-    { width: 14 }, // start
-    { width: 14 }, // end
-    { width: 10 }, // progress
-    { width: 18 }, // project
-    { width: 18 }, // dependencies
-    ...slotHeaders.map(() => ({
-      width: mode === "month" ? 8 : mode === "week" ? 10 : 4, // week başlığı tarih olduğu için genişlettik
-    })),
-  ];
-
-  // ---- satır yazıcı (inclusive end FIX ile) ----
-  const writeRow = (t) => {
-    const startStr = t?.start instanceof Date ? t.start.toISOString().slice(0, 10) : "";
-    const endStr   = t?.end   instanceof Date ? t.end.toISOString().slice(0, 10)   : "";
-
-    const base = [
-      t?.id ?? "",
-      t?.name ?? "",
-      t?.type ?? "",
-      startStr,
-      endStr,
-      t?.progress ?? "",
-      t?.project ?? t?.projectId ?? "",
-      Array.isArray(t?.dependencies) ? t.dependencies.join(",") : (t?.dependencies ?? ""),
+    ws.columns = [
+      { width: 16 },
+      { width: 28 },
+      { width: 12 },
+      { width: 14 },
+      { width: 14 },
+      { width: 10 },
+      { width: 18 },
+      { width: 18 },
+      ...slotHeaders.map(() => ({
+        width: mode === "month" ? 8 : mode === "week" ? 10 : 4,
+      })),
     ];
 
-    // Başlangıç (günün başı)
-    const tStart = t?.start instanceof Date ? startOfDay(t.start) : null;
+    const writeRow = (t) => {
+      const startStr =
+        t?.start instanceof Date ? t.start.toISOString().slice(0, 10) : "";
+      const endStr =
+        t?.end instanceof Date ? t.end.toISOString().slice(0, 10) : "";
 
-    // Bitiş: eğer 00:00:00.000 ise 1ms geri al → o günün sonuna al (inclusive)
-    let tEnd = null;
-    if (t?.end instanceof Date) {
-      const raw = new Date(t.end);
-      const isMidnight =
-        raw.getHours() === 0 && raw.getMinutes() === 0 &&
-        raw.getSeconds() === 0 && raw.getMilliseconds() === 0;
+      const base = [
+        t?.id ?? "",
+        t?.name ?? "",
+        t?.type ?? "",
+        startStr,
+        endStr,
+        t?.progress ?? "",
+        t?.project ?? t?.projectId ?? "",
+        Array.isArray(t?.dependencies)
+          ? t.dependencies.join(",")
+          : t?.dependencies ?? "",
+      ];
 
-      const inclusive = isMidnight ? new Date(raw.getTime() - 1) : raw;
+      const tStart = t?.start instanceof Date ? startOfDay(t.start) : null;
 
-      tEnd = new Date(
-        inclusive.getFullYear(),
-        inclusive.getMonth(),
-        inclusive.getDate(),
-        23, 59, 59, 999
+      let tEnd = null;
+      if (t?.end instanceof Date) {
+        const raw = new Date(t.end);
+        const isMidnight =
+          raw.getHours() === 0 &&
+          raw.getMinutes() === 0 &&
+          raw.getSeconds() === 0 &&
+          raw.getMilliseconds() === 0;
+
+        const inclusive = isMidnight ? new Date(raw.getTime() - 1) : raw;
+        tEnd = new Date(
+          inclusive.getFullYear(),
+          inclusive.getMonth(),
+          inclusive.getDate(),
+          23,
+          59,
+          59,
+          999
+        );
+      }
+
+      let sFix = tStart,
+        eFix = tEnd;
+      if (sFix && eFix && sFix > eFix) {
+        const tmp = sFix;
+        sFix = eFix;
+        eFix = tmp;
+      }
+
+      const cells = slots.map(({ start, end }) =>
+        sFix && eFix && overlaps(sFix, eFix, start, end) ? "■" : ""
       );
-    }
+      const row = ws.addRow([...base, ...cells]);
 
-    // (Güvenlik) start > end ise yer değiştir
-    let sFix = tStart, eFix = tEnd;
-    if (sFix && eFix && sFix > eFix) { const tmp = sFix; sFix = eFix; eFix = tmp; }
+      const fill =
+        t?.type === "project"
+          ? "00BA94"
+          : t?.type === "milestone"
+          ? "EE7755"
+          : "3983EB";
 
-    // Hücreleri boya
-    const cells = slots.map(({ start, end }) => (sFix && eFix && overlaps(sFix, eFix, start, end)) ? "■" : "");
-    const row = ws.addRow([...base, ...cells]);
+      const startIdx = header.length + 1;
+      cells.forEach((v, i) => {
+        if (!v) return;
+        const cell = row.getCell(startIdx + i);
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: `FF${fill}` },
+        };
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.font = { color: { argb: "FFFFFFFF" }, bold: true };
+        cell.value = "";
+      });
 
-    // Renk
-    const fill =
-      t?.type === "project"   ? "00BA94" :
-      t?.type === "milestone" ? "EE7755" : "3983EB";
+      ws.addRow([" "]);
+      ws.lastRow.height = 6;
+    };
 
-    const startIdx = header.length + 1;
-    cells.forEach((v, i) => {
-      if (!v) return;
-      const cell = row.getCell(startIdx + i);
-      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: `FF${fill}` } };
-      cell.alignment = { horizontal: "center", vertical: "middle" };
-      cell.font = { color: { argb: "FFFFFFFF" }, bold: true };
-      cell.value = "";
+    const projects = allTasks.filter((t) => t?.type === "project");
+    const others = allTasks.filter((t) => t?.type !== "project");
+
+    projects.forEach((p) => {
+      writeRow(p);
+      others
+        .filter((o) => (o?.project ?? o?.projectId) === p?.id)
+        .forEach(writeRow);
     });
 
-    // Görsel nefes payı
-    ws.addRow([" "]);
-    ws.lastRow.height = 6;
-  };
+    others
+      .filter(
+        (o) => !projects.some((p) => (o?.project ?? o?.projectId) === p?.id)
+      )
+      .forEach(writeRow);
 
-  // ---- proje → çocukları → sahipsiz ----
-  const projects = allTasks.filter(t => t?.type === "project");
-  const others   = allTasks.filter(t => t?.type !== "project");
-
-  projects.forEach((p) => {
-    writeRow(p);
-    others.filter(o => (o?.project ?? o?.projectId) === p?.id).forEach(writeRow);
-  });
-
-  others
-    .filter(o => !projects.some(p => (o?.project ?? o?.projectId) === p?.id))
-    .forEach(writeRow);
-
-  // Üst satırı ve meta kolonları sabitle
-  ws.views = [{ state: "frozen", ySplit: 1, xSplit: 8 }];
-}
+    ws.views = [{ state: "frozen", ySplit: 1, xSplit: 8 }];
+  }
 
   // ---------- EXCEL EXPORT: YENİ WORKBOOK (3 sheet: Day/Week/Month) ----------
   const handleExportExcelGridOnly = async () => {
     if (!tasks || tasks.length === 0) return;
 
     const wb = new ExcelJS.Workbook();
-    const MODES = ["day", "week", "month"];
-
-    for (const mode of MODES) {
+    for (const mode of ["day", "week", "month"]) {
       const title = `Gantt Grid (${mode[0].toUpperCase() + mode.slice(1)})`;
       const ws = wb.addWorksheet(title);
       writeGanttGridToWorksheet(ws, tasks, mode);
@@ -316,7 +370,9 @@ export default function StepPublish() {
 
     const buf = await wb.xlsx.writeBuffer();
     saveAs(
-      new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+      new Blob([buf], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
       `gantt-grid-day-week-month-${WORKBOOK_ID || "export"}.xlsx`
     );
   };
@@ -336,24 +392,30 @@ export default function StepPublish() {
       const wb = new ExcelJS.Workbook();
       await wb.xlsx.load(await blob.arrayBuffer());
 
-      // tema/uyarı temizliği (opsiyonel)
-      const anyWb = wb; const model = anyWb.model || anyWb._model;
+      const anyWb = wb;
+      const model = anyWb.model || anyWb._model;
       if (model) {
         delete model.themes;
         if (model.workbookPr) delete model.workbookPr.defaultThemeVersion;
       }
       wb.calcProperties.fullCalcOnLoad = true;
 
-      // üç sheet ekle (isim çakışmalarını yönet)
-      for (const mode of ["day","week","month"]) {
-        const base = `Gantt Grid (${mode[0].toUpperCase()+mode.slice(1)})`;
-        let name = base, i = 1;
-        while (wb.getWorksheet(name)) { i++; name = `${base} ${i}`; }
+      for (const mode of ["day", "week", "month"]) {
+        const base = `Gantt Grid (${mode[0].toUpperCase() + mode.slice(1)})`;
+        let name = base,
+          i = 1;
+        while (wb.getWorksheet(name)) {
+          i++;
+          name = `${base} ${i}`;
+        }
         const ws = wb.addWorksheet(name);
         writeGanttGridToWorksheet(ws, tasks, mode);
       }
 
-      const out = await wb.xlsx.writeBuffer({ useSharedStrings: true, useStyles: true });
+      const out = await wb.xlsx.writeBuffer({
+        useSharedStrings: true,
+        useStyles: true,
+      });
       saveAs(
         new Blob([out], {
           type:
@@ -371,11 +433,17 @@ export default function StepPublish() {
   };
 
   // ---------- Google Gantt’ı gizli render (PNG) ----------
-  const safeGoogleItems = useMemo(() => sanitizeItems(googleItems), [googleItems]);
+  const safeGoogleItems = useMemo(
+    () => sanitizeItems(googleItems),
+    [googleItems]
+  );
   useMemo(() => validateItems(safeGoogleItems), [safeGoogleItems]);
 
   const googleData = useMemo(
-    () => [GOOGLE_GANTT_COLUMNS, ...mapToGoogleRowsGroupedStrict(safeGoogleItems)],
+    () => [
+      GOOGLE_GANTT_COLUMNS,
+      ...mapToGoogleRowsGroupedStrict(safeGoogleItems),
+    ],
     [safeGoogleItems]
   );
   const googlePalette = useMemo(() => {
@@ -412,22 +480,48 @@ export default function StepPublish() {
   return (
     <>
       <section className="mx-auto max-w-5xl px-4 py-6">
-        <div className="rounded-2xl border bg-white p-6">
-          <h2 className="text-xl font-semibold text-slate-800 mb-4">
+        <div className="flex flex-col justify-center items-center space-y-8 rounded-2xl border bg-white p-12 pb-24">
+          <h2 className="text-xl font-semibold text-slate-800 mb-4 text-center">
             Publish &amp; Embed
           </h2>
-          <p className="text-slate-500 mb-4">
-            Gantt’ı PNG olarak dışa aktar veya Excel’e Day/Week/Month gridlerini ekle.
+          <details className="rounded-lg border border-slate-200 bg-slate-50 p-3 open:bg-slate-100">
+            <summary className="cursor-pointer select-none text-sm font-medium text-slate-700">
+              💡 Hints
+            </summary>
+            <div className="mt-2 space-y-2 text-sm text-slate-600">
+              <p>
+                <strong>Export PNG</strong> ile grafiği dışa aktar. Google Gantt
+                hazır olduğunda buton aktif olur.
+              </p>
+              <p>
+                Sadece Gantt ızgarası için{" "}
+                <strong>Export Gantt (Only Gantt)</strong>; mevcut workbook’a üç
+                sayfa eklemek için{" "}
+                <strong>Export Excel (Current Data + Gantt)</strong>.
+              </p>
+              <p>
+                Dışa aktarmadan önce tarih aralıklarını ve proje–görev
+                ilişkilerini doğrula; hücre boyaması bunlara göre yapılır.
+              </p>
+            </div>
+          </details>
+
+          <p className="text-slate-500 mb-4 text-center">
+            
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap justify-center items-center gap-3">
             <button
               onClick={handleExportPng}
-              disabled={busy || !googleReadyRef.current}
+              disabled={busy || !googleReady}
               className={`rounded px-4 py-2 text-white ${
-                busy || !googleReadyRef.current ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
+                busy || !googleReady
+                  ? "bg-gray-400"
+                  : "bg-blue-600 hover:bg-blue-700"
               }`}
-              title={!googleReadyRef.current ? "Google Gantt hazırlanıyor…" : "PNG olarak indir"}
+              title={
+                !googleReady ? "Google Gantt hazırlanıyor…" : "PNG olarak indir"
+              }
             >
               {busy ? "Hazırlanıyor…" : "Export PNG"}
             </button>
@@ -436,7 +530,9 @@ export default function StepPublish() {
               onClick={handleExportExcelGridOnly}
               disabled={tasks.length === 0 || busy}
               className={`rounded px-4 py-2 text-white ${
-                tasks.length === 0 || busy ? "bg-gray-400" : "bg-emerald-600 hover:bg-emerald-700"
+                tasks.length === 0 || busy
+                  ? "bg-gray-400"
+                  : "bg-emerald-600 hover:bg-emerald-700"
               }`}
               title={
                 tasks.length === 0
@@ -444,14 +540,16 @@ export default function StepPublish() {
                   : "Yeni workbook oluştur ve Day+Week+Month gridlerini yaz"
               }
             >
-              Export Excel (Yeni • Day/Week/Month)
+              Export Gantt (Only Gantt)
             </button>
 
             <button
               onClick={handleExportExcelAppendSheet}
               disabled={tasks.length === 0 || busy}
               className={`rounded px-4 py-2 text-white ${
-                tasks.length === 0 || busy ? "bg-gray-400" : "bg-indigo-600 hover:bg-indigo-700"
+                tasks.length === 0 || busy
+                  ? "bg-gray-400"
+                  : "bg-indigo-600 hover:bg-indigo-700"
               }`}
               title={
                 tasks.length === 0
@@ -459,11 +557,13 @@ export default function StepPublish() {
                   : "Mevcut workbook'a Day+Week+Month grid sayfaları ekle"
               }
             >
-              Export Excel (Mevcut + 3 Sheet)
+              Export Excel (Current Data + Gantt)
             </button>
 
-            {!googleReadyRef.current && (
-              <span className="text-sm text-slate-500">Google Gantt hazırlanıyor…</span>
+            {!googleReady && (
+              <span className="text-sm text-slate-500">
+                Google Gantt hazırlanıyor…
+              </span>
             )}
           </div>
 
@@ -492,7 +592,13 @@ export default function StepPublish() {
                     options={googleOptions}
                     loader={<div>Loading chart…</div>}
                     chartEvents={[
-                      { eventName: "ready", callback: () => { googleReadyRef.current = true; } },
+                      {
+                        eventName: "ready",
+                        callback: () => {
+                          googleReadyRef.current = true;
+                          setGoogleReady(true); // ✅ re-render
+                        },
+                      },
                     ]}
                   />
                 </div>
@@ -503,7 +609,12 @@ export default function StepPublish() {
           {/* Gizli rsagiev (Excel grid için tasks üretimi) */}
           {mountHidden && (
             <div
-              style={{ position: "absolute", left: -20000, top: -20000, opacity: 0 }}
+              style={{
+                position: "absolute",
+                left: -20000,
+                top: -20000,
+                opacity: 0,
+              }}
             >
               <GanttDemo
                 workbookId={WORKBOOK_ID}
@@ -518,8 +629,6 @@ export default function StepPublish() {
           )}
         </div>
       </section>
-
-      <FooterNav />
     </>
   );
 }

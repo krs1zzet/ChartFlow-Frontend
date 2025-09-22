@@ -7,6 +7,7 @@ import { ViewMode, Task } from "@rsagiev/gantt-task-react-19";
 import ganttService from "../../../../services/ganttService"; // aynı servisi kullanalım
 import type { BackendGanttItem } from "../../../../components/gantt/google/mapperGoogle";
 import GanttDemo from "../../../../components/gantt/rsagiev/GanttChart";
+import Switch from "../../../../components/Switch";
 
 export default function StepViz() {
   const { sheetId } = useParams();
@@ -38,26 +39,49 @@ export default function StepViz() {
 
   return (
     <>
-      <section className="px-2 md:px-4 py-6">
+      <section className="mx-auto max-w-6xl px-2 md:px-4 py-6">
+        <FooterNav />
         <div className="rounded-2xl border bg-white p-3 md:p-6">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="flex flex-col mb-4  items-center justify-between">
             <h2 className="text-2xl font-semibold text-slate-800">Visualize</h2>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={useGoogle}
-                onChange={(e) => setUseGoogle(e.target.checked)}
+
+
+            <div className="flex justify-between w-full py-4">
+
+
+
+              <details className="rounded-lg border border-slate-200 bg-slate-50 p-3 open:bg-slate-100">
+                <summary className="cursor-pointer select-none text-sm font-medium text-slate-700">💡 Hints</summary>
+                <div className="mt-2 space-y-2 text-sm text-slate-600">
+                  <p>Gantt görünümünü incele. İstersen <strong>Use Google Gantt</strong> ile Google tabanlı görünüme geç.</p>
+                  <p>Görev tarihleri, proje grupları ve ilerlemeleri burada görselleşir. Gün/Hafta/Ay görünümü bileşen seçeneklerine göre değişir.</p>
+                  <p>Her şey yolundaysa <strong>Proceed</strong> ile yayınlama ve dışa aktarmaya geç.</p>
+                </div>
+              </details>
+              <div>
+                <label className="flex items-center gap-2 text-sm">
+                  <Switch
+                    checked={useGoogle}
+                    onChange={setUseGoogle}
+                    label=""
+                  
               />
-              <span>Use Google Gantt</span>
-            </label>
+                  <span>Change Gantt Format</span>
+                </label>
+              </div>
+            </div>
+
+
+
+
           </div>
 
           {!useGoogle ? (
             <GanttDemo
               workbookId={sheetId}
-              initialViewMode={ViewMode.Day}
+              initialViewMode={ViewMode.Week}
               initialShowList={true}
-              height={720}              // 🔒 sabit yükseklik
+              height={540}              // 🔒 sabit yükseklik
 
             />
           ) : (
@@ -77,7 +101,6 @@ export default function StepViz() {
           )}
         </div>
       </section>
-      <FooterNav />
     </>
   );
 }
