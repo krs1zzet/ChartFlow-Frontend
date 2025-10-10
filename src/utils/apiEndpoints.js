@@ -1,5 +1,5 @@
 
-export const API_BASE_URL = 'http://localhost:8080/api';
+export const API_BASE_URL = '/api';
 
 export const AUTH_ENDPOINTS = {
   SIGN_IN: '/auth/signin',
