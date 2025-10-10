@@ -3,7 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router";
 import { STEPS } from "./ExcelProcess/config/Stepsconfig";
 import { useEffect, useState, useMemo, useRef } from "react";
-import DropdownMenu from "../../components/DropDownMenu";
+import DropdownMenu from "../../components/DropdownMenu";
 
 
 /* ---- yardımcılar ---- */
