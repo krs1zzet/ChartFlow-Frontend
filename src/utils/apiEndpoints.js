@@ -1,4 +1,8 @@
 
+//dev
+//export const API_BASE_URL = 'http://localhost:8080/api';
+
+//prod
 export const API_BASE_URL = '/api';
 
 export const AUTH_ENDPOINTS = {

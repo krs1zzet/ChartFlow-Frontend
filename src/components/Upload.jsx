@@ -16,7 +16,6 @@ const RANGE_ROWS = { start: 2, end: 1001 };
 const ACCEPT_EXT = ".xlsx,.xls,.csv";
 const MAX_SIZE_MB = 50;
 
-// .env (Vite): VITE_TEMPLATE_WORKBOOK_ID=123
 const TEMPLATE_WORKBOOK_ID = import.meta.env.VITE_TEMPLATE_WORKBOOK_ID;
 
 export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) {
@@ -65,9 +64,11 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
   );
 
   const onInputChange = (e) => {
-    const file = e.target.files?.[0];
+    const input = e.currentTarget; // veya e.target
+    const file = input.files?.[0] || null;
     ingest(file);
-    e.target.value = ""; // aynı dosyayı yeniden seçebilmek için
+    // Aynı dosyayı tekrar seçebilmek için input'u sıfırla (opsiyonel ama faydalı)
+    input.value = "";
   };
 
   const onDragOver = (e) => {
