@@ -1,6 +1,6 @@
-import img from '../../assets/heroImg.png';
+import img from "../../assets/heroImg.png";
 import { Link } from "react-router-dom";
-import Button from '../../components/Button';
+import Button from "../../components/Button";
 
 export default function Hero() {
   return (
@@ -10,39 +10,43 @@ export default function Hero() {
           {/* Left / Text */}
           <div className="w-full max-w-2xl text-center md:text-left">
             <h1 className="font-semibold leading-tight text-3xl sm:text-4xl md:text-5xl text-gray-900">
-              Automate your Excel tasks in days, not weeks
+              Excel’i dakikalar içinde Gantt tablolarına dönüştürün
             </h1>
 
-            <p className="mt-4 text-base sm:text-lg text-gray-600">
-              Stop wasting time on copy-paste. Create reports, clean data, and manage files automatically with ready-to-use templates.
-            </p>
-
-            {/* Highlights (optional) */}
-            <ul className="mt-6 space-y-2 text-sm sm:text-base text-gray-700">
+            <ul className="mt-6 space-y-2 text-sm sm:text-base text-gray-700 list-none">
               <li className="flex items-start gap-2">
-                <span className="mt-1 h-2 w-2 rounded-full bg-gray-900" />
-                No-code templates for common workflows
+                <span className="sr-only">Özellik</span>
+                <div>
+                  <span className="font-medium text-gray-900">
+                    XLSX/CSV yükle → anında Gantt:
+                  </span>{" "}
+                  Görev adı, başlangıç/bitiş tarihi, süre ve kaynak sütunlarını
+                  otomatik eşleştirir.
+                </div>
               </li>
               <li className="flex items-start gap-2">
-                <span className="mt-1 h-2 w-2 rounded-full bg-gray-900" />
-                Clean, transform, and export in one place
+                <span className="sr-only">Özellik</span>
+                <div>
+                  <span className="font-medium text-gray-900">
+                    Bağımlılık ve ilerleme desteği:
+                  </span>{" "}
+                  Öncelik/bağımlılık ilişkilerini işle, % ilerlemeyi göster,
+                  kritik yolu vurgula.
+                </div>
               </li>
               <li className="flex items-start gap-2">
-                <span className="mt-1 h-2 w-2 rounded-full bg-gray-900" />
-                Built for teams and repeatable processes
+                <span className="sr-only">Özellik</span>
+                <div>
+                  <span className="font-medium text-gray-900">
+                    Tek tıkla paylaş & dışa aktar:
+                  </span>{" "}
+                  PNG/CSV dışa aktar, link ile paylaş, şablonları projeler
+                  arasında tekrar kullan.
+                </div>
               </li>
             </ul>
 
             {/* CTAs */}
-            <div className="mt-8 flex flex-col sm:flex-row items-center md:items-start gap-3">
-              <Button to="/signup">Get Started</Button>
-              <Link
-                to="/templates"
-                className="px-4 py-2 rounded-xl text-gray-800 hover:text-gray-900 hover:bg-gray-100"
-              >
-                See Templates
-              </Link>
-            </div>
           </div>
 
           {/* Right / Image */}
