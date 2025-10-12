@@ -2,21 +2,9 @@ import upload_logo from "../assets/upload_logo.png";
 import postExcelService from "../services/postExcelService";
 import { useCallback, useRef, useState } from "react";
 import TemplatePicker from "./TemplateSelector";
-// İsteğe bağlı: kullanmıyorsan bu importları kaldır
-// import Button from "./Button";
-// import excelExportService from "../services/excelExportServicel";
-// import * as XLSX from "xlsx";
-// import ExcelJS from "exceljs";
-
-const DATE_FMT = "dd.mm.yyyy";
-
-/** 2..1001 arası satırlar için doğrulama uygular */
-const RANGE_ROWS = { start: 2, end: 1001 };
 
 const ACCEPT_EXT = ".xlsx,.xls,.csv";
 const MAX_SIZE_MB = 50;
-
-const TEMPLATE_WORKBOOK_ID = import.meta.env.VITE_TEMPLATE_WORKBOOK_ID;
 
 export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) {
   const fileInputRef = useRef(null);
@@ -41,6 +29,47 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
     return true;
   };
 
+  // ---- isim parçalama & yeniden adlandırma yardımcıları
+  const splitName = (name) => {
+    const lastDot = name.lastIndexOf(".");
+    if (lastDot <= 0) return { base: name, ext: "" };
+    return { base: name.slice(0, lastDot), ext: name.slice(lastDot) };
+  };
+
+  const renamedFile = (file, nextName) =>
+    new File([file], nextName, { type: file.type, lastModified: file.lastModified });
+
+  const nextNameOf = (originalName, attemptIndex /* 0 => (2), 1 => (3), ... */) => {
+    const { base, ext } = splitName(originalName);
+    const n = attemptIndex + 2;
+    return `${base} (${n})${ext}`;
+  };
+
+  // ---- 409 yakalayınca otomatik yeniden adlandırma + retry
+  const ingestWithAutoRename = async (file, maxTries = 10) => {
+    let currentFile = file;
+    let lastError = null;
+
+    for (let i = 0; i < maxTries; i++) {
+      try {
+        const res = await postExcelService.ingestWorkbook(currentFile, ownerId, role);
+        return res; // başarı
+      } catch (e) {
+        const status = e?.response?.status || e?.status;
+        if (status === 409) {
+          // aynı isim çakışması → bir sonraki isme geç
+          const newName = nextNameOf(file.name, i);
+          currentFile = renamedFile(file, newName);
+          continue;
+        }
+        lastError = e;
+        break; // 409 dışındaki hatalarda kır
+      }
+    }
+    // 409 için denemeler bitti veya farklı hata
+    throw lastError || new Error("Yükleme başarısız oldu.");
+  };
+
   const ingest = useCallback(
     async (file) => {
       if (!ownerId) {
@@ -51,7 +80,7 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
 
       try {
         setLoading(true);
-        const res = await postExcelService.ingestWorkbook(file, ownerId, role);
+        const res = await ingestWithAutoRename(file);
         onSuccess?.(res);
       } catch (e) {
         console.error(e);
@@ -64,10 +93,9 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
   );
 
   const onInputChange = (e) => {
-    const input = e.currentTarget; // veya e.target
+    const input = e.currentTarget;
     const file = input.files?.[0] || null;
     ingest(file);
-    // Aynı dosyayı tekrar seçebilmek için input'u sıfırla (opsiyonel ama faydalı)
     input.value = "";
   };
 
@@ -94,18 +122,17 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
     ingest(file);
   };
 
-  // Sadece boş alana tıklandığında dosya seçiciyi aç (TemplatePicker alanı hariç)
+  // Picker’ı yalnızca TemplatePicker dışında tıklayınca aç
   const onContainerClick = (e) => {
     const target = e.target;
-    if (!target.closest("[data-nopicker]")) {
+    if (!target.closest?.("[data-nopicker]")) {
       openPicker();
     }
   };
-
   const onContainerKeyDown = (e) => {
     if (e.key === "Enter" || e.key === " ") {
       const target = e.target;
-      if (!target.closest("[data-nopicker]")) {
+      if (!target.closest?.("[data-nopicker]")) {
         openPicker();
       }
     }
@@ -141,8 +168,10 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
         <img src={upload_logo} alt="upload_logo" />
         <h2>Drag and drop to upload your file or click to choose file</h2>
 
-        {/* Bu selector parent click'ini tetiklemesin */}
-        <TemplatePicker stopParentClicks />
+        {/* Bu bileşen içinde bir kapsayıcıya data-nopicker eklediğinden emin ol */}
+        <div data-nopicker>
+          <TemplatePicker stopParentClicks />
+        </div>
       </div>
 
       <div className="flex flex-col justify-center items-center space-y-4 pb-6">
