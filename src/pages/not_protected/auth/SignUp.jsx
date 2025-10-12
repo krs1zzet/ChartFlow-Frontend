@@ -1,80 +1,117 @@
-// src/pages/auth/SignUp.jsx
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import authService from '../../../services/authService';
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import authService from "../../../services/authService";
+import { useAuth } from "../../../context/AuthContext";
 
 const SignUp = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
   const navigate = useNavigate();
+  const { signIn } = useAuth(); // otomatik login için
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
-    setSuccess(false);
+    setSubmitting(true);
 
     try {
+      // 1) Kayıt
       await authService.signUp({ username: email, password });
-      setSuccess(true);
-      // Başarılı kayıttan sonra kullanıcıyı giriş sayfasına yönlendir
-      setTimeout(() => {
-        navigate('/signin');
-      }, 2000);
+      // 2) Otomatik giriş
+      const result = await signIn({ username: email, password });
+      if (result?.success) {
+        navigate("/dashboard");
+      } else {
+        // signIn başarısız olursa kullanıcıyı manuel girişe yönlendir
+        navigate("/signin");
+      }
     } catch (err) {
-      setError(err.response?.data?.detail || 'Kayıt işlemi başarısız oldu.');
+      const msg =
+        err?.response?.data?.detail ||
+        err?.response?.data?.message ||
+        "Kayıt işlemi başarısız oldu.";
+      setError(msg);
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="p-8 bg-gray-800 rounded-lg shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">Kayıt Ol</h2>
-        <form onSubmit={handleSubmit}>
-          {error && <div className="p-3 mb-4 text-sm text-red-700 bg-red-100 rounded-lg">{error}</div>}
-          {success && <div className="p-3 mb-4 text-sm text-green-700 bg-green-100 rounded-lg">Başarıyla kayıt oldunuz! Yönlendiriliyorsunuz...</div>}
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="w-full max-w-md p-8 bg-white rounded-2xl shadow-lg">
+        <h2 className="text-2xl font-bold text-center mb-6 text-gray-900">Kayıt Ol</h2>
 
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          {error && (
+            <div role="alert" className="p-3 text-sm rounded-lg bg-red-100 text-red-800">
+              {error}
+            </div>
+          )}
 
-                      <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="email">
-                E-posta (Kullanıcı Adı)
-              </label>
-                          <input
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                id="email"
-                type="email"
-                placeholder="ornek@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-          </div>
-          <div className="mb-6">
-            <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="password">
-              Parola
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+              E-posta (Kullanıcı Adı)
             </label>
             <input
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline"
-              id="password"
-              type="password"
-              placeholder="******************"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              id="email"
+              type="email"
+              autoComplete="username"
+              placeholder="ornek@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
+              className="block w-full rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
             />
           </div>
-          <div className="flex items-center justify-between">
-            <button
-              className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-              type="submit"
-            >
-              Kayıt Ol
-            </button>
-            <Link to="/signin" className="inline-block align-baseline font-bold text-sm text-blue-500 hover:text-blue-800">
-              Zaten bir hesabın var mı? Giriş Yap
-            </Link>
+
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+              Parola
+            </label>
+            <div className="relative">
+              <input
+                id="password"
+                type={showPw ? "text" : "password"}
+                autoComplete="new-password"
+                placeholder="En az 8 karakter"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="block w-full rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-green-500"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((s) => !s)}
+                aria-label={showPw ? "Parolayı gizle" : "Parolayı göster"}
+                className="absolute inset-y-0 right-2 my-auto rounded-md px-2 text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-500"
+              >
+                {showPw ? "🙈" : "👁️"}
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-gray-500">En az 8 karakter önerilir.</p>
           </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className={`w-full rounded-xl px-4 py-2 font-semibold text-white transition ${
+              submitting ? "bg-green-400 cursor-not-allowed" : "bg-green-600 hover:bg-green-700"
+            } focus:outline-none focus:ring-2 focus:ring-green-500`}
+          >
+            {submitting ? "Kayıt olunuyor..." : "Kayıt Ol"}
+          </button>
+
+          <p className="text-center text-sm text-gray-600">
+            Zaten hesabın var mı?{" "}
+            <Link to="/signin" className="text-green-600 hover:underline">
+              Giriş Yap
+            </Link>
+          </p>
         </form>
       </div>
     </div>

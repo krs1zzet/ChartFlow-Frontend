@@ -1,74 +1,107 @@
-// src/pages/auth/SignIn.jsx
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../../context/AuthContext';
-import { Link } from 'react-router-dom';
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "../../../context/AuthContext";
 
 const SignIn = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+
   const { signIn } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
+    setSubmitting(true);
 
-    const result = await signIn({ username: email, password });
-    
-    if (result.success) {
-      navigate('/dashboard'); // Başarılı girişte yönlendirme
-    } else {
-      setError(result.message);
+    try {
+      const result = await signIn({ username: email, password });
+      if (result?.success) {
+        navigate("/dashboard");
+      } else {
+        setError(result?.message || "Giriş başarısız.");
+      }
+    } catch {
+      setError("Beklenmeyen bir hata oluştu.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="p-8 bg-gray-800 rounded-lg shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-bold text-center mb-6 text-gray-100">Giriş Yap</h2>
-        <form onSubmit={handleSubmit}>
-          {error && <div className="p-3 mb-4 text-sm text-red-700 bg-red-100 rounded-lg">{error}</div>}
-          <div className="mb-4">
-            <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="email">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="w-full max-w-md p-8 bg-white rounded-2xl shadow-lg">
+        <h2 className="text-2xl font-bold text-center mb-6 text-gray-900">Giriş Yap</h2>
+
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          {error && (
+            <div role="alert" className="p-3 text-sm rounded-lg bg-red-100 text-red-800">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
               E-posta (Kullanıcı Adı)
             </label>
             <input
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
               id="email"
               type="email"
+              autoComplete="username"
               placeholder="ornek@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              className="block w-full rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-          <div className="mb-6">
-            <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="password">
+
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
               Parola
             </label>
-            <input
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline"
-              id="password"
-              type="password"
-              placeholder="******************"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div className="relative">
+              <input
+                id="password"
+                type={showPw ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="block w-full rounded-lg border border-gray-300 bg-white text-gray-900 placeholder-gray-400 px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((s) => !s)}
+                aria-label={showPw ? "Parolayı gizle" : "Parolayı göster"}
+                className="absolute inset-y-0 right-2 my-auto rounded-md px-2 text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {showPw ? "🙈" : "👁️"}
+              </button>
+            </div>
           </div>
-          <div className="flex items-center justify-between">
-            <button
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-              type="submit"
-            >
-              Giriş Yap
-            </button>
-            <Link to="/signup" className="inline-block align-baseline font-bold text-sm text-blue-500 hover:text-blue-800">
-              Hesabın yok mu? Kayıt Ol
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className={`w-full rounded-xl px-4 py-2 font-semibold text-white transition ${
+              submitting ? "bg-blue-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
+            } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+          >
+            {submitting ? "Giriş yapılıyor..." : "Giriş Yap"}
+          </button>
+
+          <p className="text-center text-sm text-gray-600">
+            Hesabın yok mu?{" "}
+            <Link to="/signup" className="text-blue-600 hover:underline">
+              Kayıt Ol
             </Link>
-          </div>
+          </p>
         </form>
       </div>
     </div>
