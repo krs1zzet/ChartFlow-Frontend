@@ -1,6 +1,6 @@
 # ChartFlow
 
-> Excel → Gantt automation for teams. Built with Spring Boot + React + PostgreSQL, running locally without Docker for faster dev iteration.
+> ChartFlow is a full-stack Excel-to-Gantt automation platform designed for seamless project visualization and collaboration. It combines a Spring Boot backend (with JWT-based authentication, Excel ingestion, and PostgreSQL persistence) with a modern React + Vite + Tailwind frontend, fully containerized and deployed on a cloud server with Caddy reverse proxy and TLS support. → Gantt automation for teams. Built with Spring Boot + React + PostgreSQL, and fully deployed to production for real-world use. → Gantt automation for teams. Built with Spring Boot + React + PostgreSQL, running locally without Docker for faster dev iteration.
 
 ![Java](https://img.shields.io/badge/Java-17+-red) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen) ![React](https://img.shields.io/badge/React-19-blue) ![Vite](https://img.shields.io/badge/Vite-5+-purple) ![Tailwind](https://img.shields.io/badge/TailwindCSS-3.x-0ea5e9) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-336791)
 
