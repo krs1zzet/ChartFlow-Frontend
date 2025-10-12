@@ -30,19 +30,15 @@ export default function App() {
     <Router>
       <MainLayout>
         <Routes>
-          {/* Public */}
           <Route path="/signin" element={!isAuthenticated ? <SignIn /> : <Navigate to="/sheets" replace />} />
           <Route path="/signup" element={!isAuthenticated ? <SignUp /> : <Navigate to="/sheets" replace />} />
 
-          {/* Protected */}
           <Route path="/sheets" element={<ProtectedRoute><Sheets /></ProtectedRoute>} />
 
-          {/* Wizard: Parent = Layout (Stepper + Outlet), Child = Loader (fetch noktası) */}
           <Route
             path="/excelprocess/*"
             element={<ProtectedRoute><ExcelProcessLayout /></ProtectedRoute>}
           >
-            {/* Create flow */}
             <Route path="new/*" element={<Loader mode="create" />}>
               <Route index element={<Navigate to="upload" replace />} />
               <Route path="upload" element={<StepUpload />} />
@@ -51,7 +47,6 @@ export default function App() {
               <Route path="publish" element={<StepPublish />} />
             </Route>
 
-            {/* Edit flow */}
             <Route path=":sheetId/*" element={<Loader mode="edit" />}>
               <Route index element={<Navigate to="upload" replace />} />
               <Route path="upload" element={<StepUpload />} />
@@ -61,7 +56,6 @@ export default function App() {
             </Route>
           </Route>
 
-          {/* Root & catch-all */}
           <Route path="/" element={isAuthenticated ? <Navigate to="/sheets" replace /> : <Hero />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

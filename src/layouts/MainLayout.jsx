@@ -9,7 +9,7 @@ export default function ProtectedRoute({children}){
           <Header/>
     
           <div>
-            {children} {/* This is where the content of the routes will be rendered */}
+            {children} 
           </div>
           
           <Footer/>

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export default function DropdownMenu({
   items = [],
-  align = "right", // "left" | "right"
+  align = "right", 
   buttonChildren = "•••",
   buttonClassName = "",
   disabled = false,
@@ -21,14 +21,13 @@ export default function DropdownMenu({
   }, [onOpenChange]);
 
   const toggle = useCallback((e) => {
-    e?.stopPropagation?.(); // satırın onClick'ini tetikleme
+    e?.stopPropagation?.(); 
     setOpen((o) => {
       onOpenChange?.(!o);
       return !o;
     });
   }, [onOpenChange]);
 
-  // dışarı tıklama + klavye
   useEffect(() => {
     if (!open) return;
     const onDocClick = (e) => {
@@ -93,7 +92,7 @@ export default function DropdownMenu({
             align === "right" ? "right-0" : "left-0",
             "rounded-2xl border border-slate-200 bg-white shadow-lg ring-1 ring-black/5 p-1.5",
           ].join(" ")}
-          onClick={(e) => e.stopPropagation()} // menü içi tıklamalar satırı tetiklemesin
+          onClick={(e) => e.stopPropagation()} 
         >
           {items.map((it, idx) => (
             <button

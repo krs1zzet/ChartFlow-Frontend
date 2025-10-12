@@ -8,8 +8,6 @@ export default function Loader({ mode = "create" }) {
 
   useEffect(() => {
     if (!isEdit) return;
-    // TODO: edit modunda gerekli fetch ve state işlemleri
-    // sheetService.getById(sheetId)...
   }, [isEdit, sheetId]);
 
   return <Outlet />;

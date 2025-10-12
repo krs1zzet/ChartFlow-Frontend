@@ -1,4 +1,3 @@
-// src/components/gantt/helpers.ts
 import { Task } from "@rsagiev/gantt-task-react-19";
 
 

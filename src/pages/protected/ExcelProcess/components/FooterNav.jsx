@@ -18,7 +18,6 @@ export default function FooterNav({ canNext = true }) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-6">
-      {/* Mobil: butonlar alt alta */}
       <div className="flex flex-col gap-3 sm:hidden">
         <button
           onClick={() => canGoBack && nav(`${base}/${STEPS[idx - 1].path}`)}
@@ -38,7 +37,6 @@ export default function FooterNav({ canNext = true }) {
         </button>
       </div>
 
-      {/* Tablet ve üstü: sağ/sol yerleşim */}
       <div className="hidden sm:flex justify-between">
         <button
           onClick={() => canGoBack && nav(`${base}/${STEPS[idx - 1].path}`)}

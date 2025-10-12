@@ -16,7 +16,6 @@ export default function StepViz() {
   const [loading, setLoading] = useState<boolean>(false);
   const [err, setErr] = useState<string>("");
 
-  // Google görünümü seçiliyken ve items yokken fetch et
   useEffect(() => {
     if (!useGoogle || !sheetId) return;
     let cancelled = false;
@@ -26,7 +25,6 @@ export default function StepViz() {
         setErr("");
         const raw = await ganttService.getGanttData(sheetId);
         if (cancelled) return;
-        // raw zaten BackendGanttItem yapısında ise direkt set edebilirsin
         setGoogleItems(raw as BackendGanttItem[]);
       } catch (e: any) {
         if (!cancelled) setErr(e?.message ?? "Google Gantt verisi alınamadı.");
@@ -81,7 +79,7 @@ export default function StepViz() {
               workbookId={sheetId}
               initialViewMode={ViewMode.Week}
               initialShowList={true}
-              height={540}              // 🔒 sabit yükseklik
+              height={540}              
 
             />
           ) : (
@@ -94,7 +92,7 @@ export default function StepViz() {
                   trackHeight={28}
                   percentEnabled={true}
                   criticalPath={false}
-                  autoHeight={true}         // ✅ (opsiyonel; default zaten true)
+                  autoHeight={true}         
                 />
               )}
             </>

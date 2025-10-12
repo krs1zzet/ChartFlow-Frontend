@@ -1,4 +1,3 @@
-// src/pages/protected/ExcelProcess/steps/StepUpload.jsx
 import Upload from "../../../../components/Upload";
 import { useAuth } from "../../../../context/AuthContext";
 import FooterNav from "../components/FooterNav";
@@ -8,7 +7,6 @@ import { useEffect, useState } from "react";
 import excelSheetsService from "../../../../services/excelSheetService";
 import TemplatePicker from "../../../../components/TemplateSelector";
 
-// --- küçük yardımcı: public/ExcelTemplates altındaki dosyaları seçenek olarak sun ---
 
 
 export default function StepUpload() {
@@ -19,7 +17,6 @@ export default function StepUpload() {
 
   const [existingFileName, setExistingFileName] = useState("");
 
-  // sheetId varsa backend'den mevcut dosya adını al
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -62,7 +59,6 @@ export default function StepUpload() {
   return (
     <>
       <section className="mx-auto max-w-5xl px-4 py-6">
-        {/* Upload adımında ileri, dosya varsa aktif olsun */}
         <FooterNav canNext={!!sheetId || !!existingFileName} />
 
         <div className="flex flex-col justify-center items-center space-y-8 rounded-2xl border bg-white p-12 pb-24">
@@ -70,7 +66,6 @@ export default function StepUpload() {
             Upload Data
           </h2>
 
-          {/* İpuçları küçük bir accordion içinde */}
           <details className="rounded-lg border border-slate-200 bg-slate-50 p-3 open:bg-slate-100 w-full max-w-3xl">
             <summary className="cursor-pointer select-none text-sm font-medium text-slate-700">
               💡 Hints
@@ -101,7 +96,6 @@ export default function StepUpload() {
             </div>
           )}
 
-          {/* Upload alanı */}
           <div className="w-full max-w-4xl">
             <Upload
               ownerId={user.id}

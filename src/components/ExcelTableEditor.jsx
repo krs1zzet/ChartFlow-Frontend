@@ -158,7 +158,6 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", 
     setCurrentSheet(name);
   }, []);
 
-  // Aktif sheet'i workbook'a geri yaz (önemli!)
   const saveCurrentIntoWorkbook = useCallback(() => {
     if (!workbook || !currentSheet) return;
     const trimmed = trimAoA(hotData);
@@ -168,17 +167,14 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", 
 
   const colHeaders = Array.from({ length: colCount }, (_, i) => toColLabel(i));
 
-  // “İlerle/Kaydet”: Tüm sheet'leri POST et
   const handlePost = useCallback(async () => {
     try {
       if (!ownerId) throw new Error("ownerId gerekli");
 
       setPosting(true);
 
-      // 1) Aktif sheet'i workbook'a geri yaz
       saveCurrentIntoWorkbook();
 
-      // 2) Tüm sheet'lerden yeni bir workbook inşa et
       const newWb = XLSX.utils.book_new();
       (sheetNames || []).forEach((name) => {
         const ws = workbook?.Sheets?.[name];
@@ -186,11 +182,9 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", 
         XLSX.utils.book_append_sheet(newWb, safeWs, name);
       });
 
-      // 3) Yaz ve gönder
       const wbout = XLSX.write(newWb, { type: "array", bookType: "xlsx" });
       const blob = new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 
-      // filename yoksa fallback ve uzantı garantisi
       const base = filename && filename.trim().length > 0 ? filename.trim() : `workbook-${workbookId}.xlsx`;
       const finalName = base.toLowerCase().endsWith(".xlsx") ? base : `${base}.xlsx`;
 
@@ -206,7 +200,6 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", 
 
   return (
     <div className="rounded-2xl border bg-white">
-      {/* üst bar */}
       <div className="flex items-center justify-between border-b px-3 py-2">
         <div className="flex items-center gap-3">
           <h3 className="font-medium text-slate-700 m-0">Excel Editor</h3>
@@ -219,9 +212,7 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", 
               className="border rounded px-2 py-1 text-sm"
               value={currentSheet}
               onChange={(e) => {
-                // önce mevcut sheet'i workbook'a yaz
                 saveCurrentIntoWorkbook();
-                // sonra seçilen sheet'i yükle
                 loadSheet(workbook, e.target.value);
               }}
             >
@@ -240,7 +231,6 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", 
         </div>
       </div>
 
-      {/* tablo alanı */}
       <div ref={boxRef} style={{ minHeight: 420 }}>
         <HotTable
           data={hotData}
@@ -263,7 +253,6 @@ export default function ExcelTableEditor({ workbookId, ownerId, role = "OWNER", 
           fillHandle={true}
           afterChange={(changes, source) => {
             if (!changes || source === "loadData") return;
-            // istersen burada local state / dirty flag tut
           }}
           afterColumnResize={(newSize, col) => {
             setColWidths((prev) => {

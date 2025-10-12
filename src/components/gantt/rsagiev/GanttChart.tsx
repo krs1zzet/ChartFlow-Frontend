@@ -33,15 +33,12 @@ const GanttDemo: React.FC<GanttDemoProps> = ({
   const [loading, setLoading] = useState<boolean>(!tasksProp && !!workbookId);
   const [error, setError] = useState<string>("");
 
-  // ✅ Fill mode (header/footer kapansın; toolbar hep görünür)
   const [isFill, setIsFill] = useState(false);
   const [viewportH, setViewportH] = useState<number>(window.innerHeight);
   const [toolbarH, setToolbarH] = useState<number>(0);
 
-  // dışarı ile task paylaşımı
   useEffect(() => { onTasks?.(tasks); }, [tasks, onTasks]);
 
-  // captureRef normalize
   const wrapperRef = useRef<HTMLDivElement>(null);
   const setCaptureNode = useCallback((node: HTMLDivElement | null) => {
     wrapperRef.current = node ?? null;
@@ -52,7 +49,6 @@ const GanttDemo: React.FC<GanttDemoProps> = ({
     }
   }, [captureRef]);
 
-  // toolbar ölçümü
   const toolbarRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const measure = () => {
@@ -69,7 +65,6 @@ const GanttDemo: React.FC<GanttDemoProps> = ({
     };
   }, []);
 
-  // veri fetch
   useEffect(() => {
     if (tasksProp || !workbookId) { setLoading(false); return; }
     let cancelled = false;
@@ -88,19 +83,16 @@ const GanttDemo: React.FC<GanttDemoProps> = ({
     return () => { cancelled = true; };
   }, [workbookId, tasksProp]);
 
-  // onReady
   const prevReadyRef = useRef<boolean | null>(null);
   useEffect(() => {
     const isReady = !loading && !error && (tasksProp ? tasksProp.length > 0 : tasks.length > 0);
     if (prevReadyRef.current !== isReady) { prevReadyRef.current = isReady; onReady?.(isReady); }
   }, [loading, error, tasks, tasksProp, onReady]);
 
-  // columnWidth (kullanmıyorsan kaldırılabilir)
   const columnWidth = useMemo(() => {
     switch (view) { case ViewMode.Year: return 350; case ViewMode.Month: return 300; case ViewMode.Week: return 200; default: return 60; }
   }, [view]);
 
-  // Handlers (aynı)
   const handleTaskChange = useCallback((task: Task) => {
     setTasks(prev => {
       let updated = false;
@@ -131,12 +123,10 @@ const GanttDemo: React.FC<GanttDemoProps> = ({
   if (loading) return <div className="p-4">Yükleniyor…</div>;
   if (error) return <div className="p-4 text-red-600">Hata: {error}</div>;
 
-  // 🔸 Fill moddaysak yüksekliği viewport - toolbar
   const ganttHeight = isFill ? Math.max(200, viewportH - toolbarH) : (height ?? 1000);
 
   return (
     <div className="w-full">
-      {/* Toolbar: Fill modda da görünür; ölçmek için ref */}
       <div ref={toolbarRef}>
         <ViewSwitcher
           onViewModeChange={setView}
@@ -147,7 +137,6 @@ const GanttDemo: React.FC<GanttDemoProps> = ({
         />
       </div>
 
-      {/* İçerik: Fill açıkken tüm ekranı kaplayan sabit grid; üst satır toolbar’ı kaplamaz */}
       <div
         ref={setCaptureNode}
         className={
@@ -156,7 +145,6 @@ const GanttDemo: React.FC<GanttDemoProps> = ({
             : "space-y-6"
         }
       >
-        {/* Fill modda toolbar’ı üstte tekrar göster (sticky gibi) */}
         {isFill && (
           <div className="border-b border-slate-200 bg-white">
             <div className="mx-auto max-w-6xl px-2 md:px-4 py-3">
@@ -184,7 +172,7 @@ const GanttDemo: React.FC<GanttDemoProps> = ({
             onDoubleClick={handleDblClick}
             onSelect={handleSelect}
             onExpanderClick={handleExpanderClick}
-            listCellWidth={showList ? "120px" : ""}   // "" = listeyi gizle
+            listCellWidth={showList ? "120px" : ""}   
             ganttHeight={ganttHeight}
             columnWidth={70}
           />

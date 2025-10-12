@@ -7,7 +7,6 @@ export default function Hero() {
     <section className="bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="min-h-[60vh] md:min-h-[calc(100vh-4rem)] flex flex-col-reverse md:flex-row items-center justify-center gap-10 md:gap-16 py-10 md:py-0">
-          {/* Left / Text */}
           <div className="w-full max-w-2xl text-center md:text-left">
             <h1 className="font-semibold leading-tight text-3xl sm:text-4xl md:text-5xl text-gray-900">
               Excel’i dakikalar içinde Gantt tablolarına dönüştürün
@@ -46,10 +45,8 @@ export default function Hero() {
               </li>
             </ul>
 
-            {/* CTAs */}
           </div>
 
-          {/* Right / Image */}
           <div className="w-full max-w-md md:max-w-lg">
             <img
               src={img}

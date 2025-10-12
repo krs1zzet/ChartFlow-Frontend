@@ -47,7 +47,6 @@ useEffect(() => {
     return;
   }
 
-  // DEV StrictMode'da çift çağrıyı engelle
   if (fetchedRef.current) return;
   fetchedRef.current = true;
 
@@ -62,7 +61,7 @@ useEffect(() => {
         : Array.isArray(data?.content)
         ? data.content
         : [];
-      setSheets(dedupeById(list)); // varsa sizin dedupe fonksiyonunu kullanın
+      setSheets(dedupeById(list)); 
     })
     .catch((e) => {
       const msg =
@@ -73,7 +72,7 @@ useEffect(() => {
       setErr(msg);
     })
     .finally(() => {
-      setLoading(false); // 👈 artık her durumda kapanır
+      setLoading(false); 
     });
 }, [authLoading, isAuthenticated, user?.id]);
 
@@ -83,7 +82,6 @@ useEffect(() => {
     navigate(`/excelprocess/${workbookId}/${describePath}`);
   };
 
-  // sil
   const handleDelete = async (sheetId) => {
     if (!sheetId) return;
     const ok = window.confirm("Bu workbook'u silmek istediğine emin misin?");
@@ -98,20 +96,19 @@ useEffect(() => {
     } catch (error) {
       console.error("Silme hatası:", error);
       setErr(error?.response?.data?.message || error.message || "Silme hatası");
-      setSheets(prev); // rollback
+      setSheets(prev); 
     } finally {
       setDeletingId(null);
     }
   };
 
-  // rename
   const renameSheet = async (sheet) => {
     const currentName = sheet.name ?? sheet.sheetName ?? sheet.title ?? "";
     const currentExt = getExt(currentName);
     const currentBase = stripExt(currentName);
 
     const next = window.prompt("Yeni ad:", currentBase);
-    if (next == null) return; // iptal
+    if (next == null) return; 
     const typed = next.trim();
     if (!typed) return;
 
@@ -138,7 +135,7 @@ useEffect(() => {
           error.message ||
           "Yeniden adlandırma hatası"
       );
-      setSheets(prev); // rollback
+      setSheets(prev);
     }
   };
 

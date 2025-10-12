@@ -5,7 +5,6 @@ type ViewSwitcherProps = {
   isChecked: boolean;
   onViewListChange: (checked: boolean) => void;
   onViewModeChange: (viewMode: ViewMode) => void;
-  // 👇 yeni
   onToggleFill: () => void;
   isFill: boolean;
 };

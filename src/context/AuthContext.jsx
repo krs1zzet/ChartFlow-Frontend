@@ -15,7 +15,6 @@ export const AuthProvider = ({ children }) => {
       const res = await userService.getCurrentUser();
       const raw = res.data;
 
-      // id alanını normalize et (id | userId | uid olabilir)
       const normalized = { ...raw, id: raw?.id ?? raw?.userId ?? raw?.uid ?? null };
 
       console.log('AuthContext fetchMe normalized user:', normalized);
@@ -29,7 +28,6 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
-  // Uygulama yüklendiğinde oturum durumunu kontrol et
   useEffect(() => {
     (async () => {
       try {
@@ -45,7 +43,6 @@ export const AuthProvider = ({ children }) => {
   const signIn = async (credentials) => {
     try {
       const response = await authService.signIn(credentials);
-      // giriş başarılı -> me çek
       await fetchMe();
       return { success: true };
     } catch (error) {
@@ -69,8 +66,8 @@ export const AuthProvider = ({ children }) => {
   const value = {
     isAuthenticated,
     loading,
-    user,            // <-- DIŞARI VER
-    refreshUser: fetchMe, // opsiyonel dışarı aç
+    user,            
+    refreshUser: fetchMe, 
     signIn,
     signOut,
   };

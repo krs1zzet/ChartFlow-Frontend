@@ -1,4 +1,3 @@
-// src/components/Stepper.jsx
 import { NavLink, useLocation, useParams } from "react-router-dom";
 import { STEPS } from "../config/Stepsconfig";
 
@@ -19,7 +18,6 @@ export default function Stepper() {
 
   return (
     <nav aria-label="Excel process steps" className="mx-auto max-w-5xl px-4 sm:px-6 py-4">
-      {/* MOBILE: 4 kolon, basit segment */}
       <ul className="grid grid-cols-4 gap-2 md:hidden">
         {STEPS.map((s, i) => {
           const disabled = isDisabledStep(s);
@@ -56,7 +54,6 @@ export default function Stepper() {
         })}
       </ul>
 
-      {/* DESKTOP/TABLET: düz segmentler, gap'li flex */}
       <div className="hidden md:flex w-full gap-2">
         {STEPS.map((s, i) => {
           const disabled = isDisabledStep(s);

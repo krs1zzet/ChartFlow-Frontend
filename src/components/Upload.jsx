@@ -122,7 +122,6 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
     ingest(file);
   };
 
-  // Picker’ı yalnızca TemplatePicker dışında tıklayınca aç
   const onContainerClick = (e) => {
     const target = e.target;
     if (!target.closest?.("[data-nopicker]")) {
@@ -168,7 +167,6 @@ export default function Upload({ ownerId, role = "OWNER", onSuccess, onError }) 
         <img src={upload_logo} alt="upload_logo" />
         <h2>Drag and drop to upload your file or click to choose file</h2>
 
-        {/* Bu bileşen içinde bir kapsayıcıya data-nopicker eklediğinden emin ol */}
         <div data-nopicker>
           <TemplatePicker stopParentClicks />
         </div>

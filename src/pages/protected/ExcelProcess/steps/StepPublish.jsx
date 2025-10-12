@@ -255,7 +255,6 @@ export default function StepPublish() {
     return slots;
   }
 
-  // Tek bir worksheet’e grid yaz (mode: "day" | "week" | "month")
   function writeGanttGridToWorksheet(ws, allTasks, mode = "day") {
     if (!Array.isArray(allTasks) || allTasks.length === 0) return;
 
@@ -273,7 +272,6 @@ export default function StepPublish() {
     const slots = buildTimeline(mode, minStart, maxEnd);
     if (!slots.length) return;
 
-    // --- header: project ilk sütun; id yok ---
     const header = [
       "project",
       "name",
@@ -286,7 +284,6 @@ export default function StepPublish() {
     ];
     const slotHeaders = slots.map((s) => s.label);
 
-    // --- üst ay satırı: day ve week modlarında, her sütunun gerçek tarihine göre gruplayıp birleştir ---
     const addMonthHeaderRow = () => {
       const monthRow = ws.addRow([
         ...Array(header.length).fill(""),
@@ -315,17 +312,16 @@ export default function StepPublish() {
         cell.value = s.toLocaleDateString("tr-TR", {
           month: "long",
           year: "numeric",
-        }); // örn: "Ekim 2025"
+        }); 
         cell.alignment = { horizontal: "center" };
         i = j;
       }
     };
 
     if (mode === "day" || mode === "week") {
-      addMonthHeaderRow(); // ✅ ay etiketi: sütun tarihine göre
+      addMonthHeaderRow(); 
     }
 
-    // --- ana başlık satırı (timeline etiketleri) ---
     const headerRow = ws.addRow([...header, ...slotHeaders]);
     headerRow.font = { bold: true };
 
@@ -379,7 +375,6 @@ export default function StepPublish() {
         eFix = tmp;
       }
 
-      // duration: varsa t.duration, yoksa inclusive gün hesabı
       const durationComputed =
         sFix && eFix
           ? Math.floor(
@@ -465,7 +460,6 @@ export default function StepPublish() {
       )
       .forEach(writeRow);
 
-    // ✅ iki satır başlık olan day/week'te  ySplit=2; month'ta 1
     ws.views = [
       {
         state: "frozen",
@@ -475,7 +469,6 @@ export default function StepPublish() {
     ];
   }
 
-  // ---------- EXCEL EXPORT: YENİ WORKBOOK (3 sheet: Day/Week/Month) ----------
   const handleExportExcelGridOnly = async () => {
     if (!tasks || tasks.length === 0) return;
 
@@ -495,7 +488,6 @@ export default function StepPublish() {
     );
   };
 
-  // ---------- EXCEL EXPORT: MEVCUT WORKBOOK’A 3 SHEET EKLE ----------
   const handleExportExcelAppendSheet = async () => {
     if (!tasks || tasks.length === 0) return;
     try {
@@ -550,7 +542,6 @@ export default function StepPublish() {
     }
   };
 
-  // ---------- Google Gantt’ı gizli render (PNG) ----------
   const safeGoogleItems = useMemo(
     () => sanitizeItems(googleItems),
     [googleItems]
@@ -711,7 +702,7 @@ export default function StepPublish() {
                         eventName: "ready",
                         callback: () => {
                           googleReadyRef.current = true;
-                          setGoogleReady(true); // re-render
+                          setGoogleReady(true); 
                         },
                       },
                     ]}
@@ -721,7 +712,6 @@ export default function StepPublish() {
             </div>
           )}
 
-          {/* Gizli rsagiev (Excel grid için tasks üretimi) */}
           {mountHidden && (
             <div
               style={{

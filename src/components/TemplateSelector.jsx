@@ -1,7 +1,6 @@
 import { useState } from "react";
 
 export default function TemplatePicker({ stopParentClicks = true }) {
-  // public/ExcelTemplates/...   (Vite/CRA'de public kökü '/')
   const templates = [
     {
       id: "base",
@@ -33,7 +32,6 @@ export default function TemplatePicker({ stopParentClicks = true }) {
   const [pick, setPick] = useState(templates[0].id);
   const active = templates.find((t) => t.id === pick) ?? templates[0];
 
-  // Üst kapsayıcının onClick'ini tetiklemeyi engelleyecek ortak props
   const stopProps = stopParentClicks
     ? {
         onClick: (e) => e.stopPropagation(),

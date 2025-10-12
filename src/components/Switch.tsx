@@ -1,4 +1,3 @@
-// basit, erişilebilir switch
 export default function Switch({
     checked,
     onChange,
@@ -32,7 +31,6 @@ export default function Switch({
             checked ? "translate-x-5" : "translate-x-0",
           ].join(" ")}
         />
-        {/* Görsel label'ı sağda gösterelim */}
         
       </button>
     );

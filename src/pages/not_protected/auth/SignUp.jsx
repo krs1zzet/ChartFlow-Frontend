@@ -11,7 +11,7 @@ const SignUp = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const navigate = useNavigate();
-  const { signIn } = useAuth(); // otomatik login için
+  const { signIn } = useAuth(); 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,14 +20,11 @@ const SignUp = () => {
     setSubmitting(true);
 
     try {
-      // 1) Kayıt
       await authService.signUp({ username: email, password });
-      // 2) Otomatik giriş
       const result = await signIn({ username: email, password });
       if (result?.success) {
         navigate("/dashboard");
       } else {
-        // signIn başarısız olursa kullanıcıyı manuel girişe yönlendir
         navigate("/signin");
       }
     } catch (err) {

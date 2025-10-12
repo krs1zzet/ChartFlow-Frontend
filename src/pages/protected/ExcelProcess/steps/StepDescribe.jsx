@@ -31,7 +31,6 @@ export default function StepDescribe() {
     );
   }
 
-  // --- StepUpload'taki ile aynı base/idx/nextStep hesabı ---
   const base = `/excelprocess/${WORKBOOK_ID}`;
   const idx = STEPS.findIndex((s) => pathname.startsWith(`${base}/${s.path}`));
   const nextStep = idx >= 0 && idx < STEPS.length - 1 ? STEPS[idx + 1].path : null;
@@ -80,7 +79,7 @@ export default function StepDescribe() {
               filename={filename}
               onPosted={(res) => {
                 console.log("Kaydedildi:", res);
-                goNext(); // kaydedince otomatik ilerle
+                goNext(); 
               }}
               onError={(err) => {
                 console.error("Hata:", err);
@@ -92,8 +91,7 @@ export default function StepDescribe() {
         </div>
       </section>
 
-      {/* FooterNav bağımsız çalışıyorsa bırak; 
-          eğer Next tuşunu buradan kontrol etmek istersen FooterNav'a prop ekleyebilirsin. */}
+      
     </>
   );
 }
